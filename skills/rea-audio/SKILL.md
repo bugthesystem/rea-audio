@@ -5,9 +5,9 @@ description: Break down music, speech, podcasts, sound effects, and mixed audio 
 
 # Audio breakdown
 
-1. Run `rea-audio <input> -o <output> --json <output.json>` to create the
-   measured artifacts. The command requires FFmpeg and ffprobe.
-   Merge a listening review with `--review <review.json>`.
+1. Run `rea-audio decompose <input> -o <new-directory>` to create the
+   measured report, analysis JSON and editable reconstruction plan. Use
+   `--transcribe` for optional local speech recognition.
 2. Read `AUDIO.json` for measured metadata, timeline windows and silence spans.
    Read `AUDIO.md` for the report structure. Do not infer speech or instruments
    from level measurements.
@@ -29,3 +29,8 @@ description: Break down music, speech, podcasts, sound effects, and mixed audio 
 6. Finish with reconstruction inputs: reference stems, voice or speaker needs,
    instrument/midi or score needs, SFX/ambience references, mix targets and
    material that must be supplied by the user.
+7. Put timed `tracks` with `description`, `start` and `duration` in a review
+   JSON and pass it to `decompose --review`. Add authorized replacement audio
+   paths to the resulting `plan.json`, then run `rea-audio render <plan.json>
+   -o <remake.wav>`. If materials are missing, report them; do not claim a
+   reconstruction was rendered. Rendering mixes supplied files only.

@@ -63,9 +63,9 @@ def measure(path, window_seconds=WINDOW_SECONDS):
     total_samples = 0
     total_squares = 0
     total_peak = 0
-    if window_seconds < 1:
-        raise AnalysisError("--window must be at least 1 second")
-    read_size = int(round(SAMPLE_RATE * window_seconds * 2))
+    if not math.isfinite(window_seconds) or not 1 <= window_seconds <= 3600:
+        raise AnalysisError("--window must be between 1 and 3600 seconds")
+    read_size = int(round(SAMPLE_RATE * window_seconds)) * 2
     with tempfile.TemporaryFile() as errors:
         try:
             process = subprocess.Popen(
@@ -121,7 +121,7 @@ def silence_spans(windows, threshold_db=-50.0):
         if silent and start is None:
             start = window_start
         if not silent and start is not None:
-            spans.append((start, window_end))
+            spans.append((start, window_start))
             start = None
     if start is not None:
         spans.append((start, windows[-1][1]))
@@ -252,7 +252,13 @@ def analysis_json(path, stream, container, measurements, window_seconds, review=
 
 
 def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] in ("decompose", "plan", "render"):
+        from .workflow import main as workflow_main
+        return workflow_main(argv)
     parser = argparse.ArgumentParser(description="Create a complete local audio breakdown starting point.")
+    parser.epilog = "Commands: decompose, plan, render. Run 'rea-audio COMMAND --help' for details."
     parser.add_argument("audio", type=Path, help="input audio file")
     parser.add_argument("-o", "--output", type=Path, default=Path("AUDIO.md"), help="output Markdown file")
     parser.add_argument("--window", type=float, default=WINDOW_SECONDS, help="fixed measurement window in seconds")

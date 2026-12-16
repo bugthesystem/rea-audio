@@ -53,22 +53,18 @@ def render_images(path, out_dir):
     return {"waveform": str(waveform), "spectrogram": str(spectrogram)}
 
 
-def transcribe(path, model="small", language=None, device="auto", output_dir=None):
+def transcribe(path, model="small", language=None, device="cpu", output_dir=None):
     try:
         from faster_whisper import WhisperModel
     except ImportError as exc:
-        raise OptionalAnalysisError("Install speech support: pip install 'rea-audio[speech]'") from exc
+        raise OptionalAnalysisError("Install speech support: pip install faster-whisper") from exc
     try:
-        if device == "auto":
-            try:
-                model_instance = WhisperModel(model, device="cuda", compute_type="float16")
-            except Exception:
-                model_instance = WhisperModel(model, device="cpu", compute_type="int8")
-        elif device == "cpu":
+        if device == "cpu":
             model_instance = WhisperModel(model, device="cpu", compute_type="int8")
         else:
             model_instance = WhisperModel(model, device=device)
-        segments, info = model_instance.transcribe(str(path), language=language, vad_filter=True)
+        segments, info = model_instance.transcribe(str(path), language=language, vad_filter=True,
+                                                   word_timestamps=True)
         rows = []
         for segment in segments:
             words = []

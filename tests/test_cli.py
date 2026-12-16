@@ -21,7 +21,7 @@ class AudioTests(unittest.TestCase):
             (1.0, 2.0, 0, 0),
             (2.0, 3.0, 32768, 32768),
         ]
-        self.assertEqual(silence_spans(windows), [(1.0, 3.0)])
+        self.assertEqual(silence_spans(windows), [(1.0, 2.0)])
 
     def test_end_to_end_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
