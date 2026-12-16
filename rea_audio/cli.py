@@ -1,0 +1,153 @@
+import argparse
+import array
+import json
+import math
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+SAMPLE_RATE = 16000
+WINDOW_SECONDS = 10
+
+
+class AnalysisError(Exception):
+    pass
+
+
+def dbfs(value):
+    return "-inf" if value == 0 else f"{20 * math.log10(value / 32768):.1f}"
+
+
+def timestamp(seconds):
+    minutes, seconds = divmod(seconds, 60)
+    return f"{int(minutes):02d}:{seconds:06.3f}"
+
+
+def probe(path):
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "a:0",
+                "-show_entries", "stream=codec_name,sample_rate,channels",
+                "-of", "json", "-i", str(path),
+            ],
+            capture_output=True, text=True, check=True,
+        )
+    except FileNotFoundError as exc:
+        raise AnalysisError("ffprobe not found; install FFmpeg and add it to PATH") from exc
+    except subprocess.CalledProcessError as exc:
+        raise AnalysisError(f"ffprobe failed: {exc.stderr.strip()}") from exc
+    try:
+        streams = json.loads(result.stdout)["streams"]
+    except (ValueError, KeyError) as exc:
+        raise AnalysisError("ffprobe returned invalid metadata") from exc
+    if not streams:
+        raise AnalysisError("the input contains no audio stream")
+    return streams[0]
+
+
+def measure(path):
+    windows = []
+    total_samples = 0
+    total_squares = 0
+    total_peak = 0
+    with tempfile.TemporaryFile() as errors:
+        try:
+            process = subprocess.Popen(
+                [
+                    "ffmpeg", "-nostdin", "-v", "error", "-i", str(path),
+                    "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE),
+                    "-f", "s16le", "pipe:1",
+                ],
+                stdout=subprocess.PIPE, stderr=errors,
+            )
+        except FileNotFoundError as exc:
+            raise AnalysisError("ffmpeg not found; install FFmpeg and add it to PATH") from exc
+
+        assert process.stdout is not None
+        with process.stdout:
+            while True:
+                data = process.stdout.read(SAMPLE_RATE * WINDOW_SECONDS * 2)
+                if not data:
+                    break
+                if len(data) % 2:
+                    process.kill()
+                    process.wait()
+                    raise AnalysisError("ffmpeg returned incomplete PCM samples")
+                samples = array.array("h")
+                samples.frombytes(data)
+                if sys.byteorder != "little":
+                    samples.byteswap()
+                count = len(samples)
+                squares = sum(sample * sample for sample in samples)
+                peak = max(abs(sample) for sample in samples)
+                start = total_samples / SAMPLE_RATE
+                total_samples += count
+                total_squares += squares
+                total_peak = max(total_peak, peak)
+                windows.append((start, total_samples / SAMPLE_RATE, math.sqrt(squares / count), peak))
+        return_code = process.wait()
+        if return_code:
+            errors.seek(0)
+            detail = errors.read().decode("utf-8", errors="replace").strip()
+            raise AnalysisError(f"ffmpeg failed: {detail}")
+
+    if not total_samples:
+        raise AnalysisError("the audio stream contains no decoded samples")
+    return windows, total_samples / SAMPLE_RATE, math.sqrt(total_squares / total_samples), total_peak
+
+
+def report(path, metadata, measurements):
+    windows, duration, rms, peak = measurements
+    name = path.name.replace("\n", " ").replace("\r", " ").replace("|", "\\|")
+    lines = [
+        "# Audio breakdown", "",
+        f"**Source:** {name}  ",
+        f"**Duration:** {timestamp(duration)}  ",
+        f"**Codec:** {metadata.get('codec_name', 'unknown')}  ",
+        f"**Original sample rate:** {metadata.get('sample_rate', 'unknown')} Hz  ",
+        f"**Original channels:** {metadata.get('channels', 'unknown')}  ",
+        f"**Downmix RMS:** {dbfs(rms)} dBFS  ",
+        f"**Downmix sample peak:** {dbfs(peak)} dBFS", "",
+        "Measurements use a 16 kHz mono downmix. They are not true-peak or loudness measurements.",
+        "Fixed windows are not detected sections.", "",
+        "## Level timeline", "",
+        "| Start | End | RMS (dBFS) | Sample peak (dBFS) |",
+        "| --- | --- | ---: | ---: |",
+    ]
+    for start, end, window_rms, window_peak in windows:
+        lines.append(f"| {timestamp(start)} | {timestamp(end)} | {dbfs(window_rms)} | {dbfs(window_peak)} |")
+    lines.extend([
+        "", "## Listening-based analysis", "",
+        "Not analyzed automatically. Review the audio before filling these sections in.", "",
+        "### Overview and structure", "",
+        "### Speech, speakers and transcript", "",
+        "### Music, instruments, rhythm and arrangement", "",
+        "### Sound effects and ambience", "",
+        "### Recording, mixing and production", "",
+        "### Reconstruction notes and uncertainties", "",
+    ])
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Create a local audio breakdown starting point.")
+    parser.add_argument("audio", type=Path, help="input audio file")
+    parser.add_argument("-o", "--output", type=Path, default=Path("AUDIO.md"), help="output Markdown file")
+    args = parser.parse_args(argv)
+    try:
+        metadata = probe(args.audio)
+        measurements = measure(args.audio)
+        text = report(args.audio, metadata, measurements)
+        with args.output.open("x", encoding="utf-8") as output:
+            output.write(text)
+    except (AnalysisError, OSError) as exc:
+        print(f"rea-audio: {exc}", file=sys.stderr)
+        return 1
+    print(f"Wrote {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
