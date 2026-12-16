@@ -128,7 +128,47 @@ def silence_spans(windows, threshold_db=-50.0):
     return spans
 
 
-def report(path, stream, container, measurements, window_seconds):
+def render_review(review):
+    if not isinstance(review, dict) or not review:
+        return ["Listening review: not provided."]
+    lines = []
+    labels = [
+        ("summary", "Summary"),
+        ("structure", "Structure"),
+        ("speech", "Speech"),
+        ("music", "Music"),
+        ("sound_effects", "Sound effects"),
+        ("production", "Production"),
+        ("reconstruction", "Reconstruction"),
+        ("uncertainties", "Uncertainties"),
+    ]
+    for key, label in labels:
+        value = review.get(key)
+        if value in (None, "", [], {}):
+            continue
+        lines.append(f"### {label}")
+        if isinstance(value, list):
+            for item in value:
+                if isinstance(item, dict):
+                    item = dict(item)
+                    start = item.pop("start", None)
+                    text = item.pop("text", item.pop("description", json.dumps(item, ensure_ascii=False)))
+                    try:
+                        prefix = f"{timestamp(float(start))}: " if start is not None else ""
+                    except (TypeError, ValueError):
+                        prefix = ""
+                    lines.append(f"- {prefix}{text}")
+                else:
+                    lines.append(f"- {item}")
+        elif isinstance(value, dict):
+            for name, detail in value.items():
+                lines.append(f"- **{name}:** {detail}")
+        else:
+            lines.append(str(value))
+    return lines
+
+
+def report(path, stream, container, measurements, window_seconds, review=None):
     windows, duration, rms, peak = measurements
     name = path.name.replace("\n", " ").replace("\r", " ").replace("|", "\\|")
     silent = silence_spans(windows)
@@ -175,19 +215,13 @@ def report(path, stream, container, measurements, window_seconds):
     for start, end, window_rms, window_peak in windows:
         lines.append(f"| {timestamp(start)} | {timestamp(end)} | {dbfs(window_rms)} | {dbfs(window_peak)} |")
     lines.extend([
-        "", "## Listening-based analysis", "",
-        "Not analyzed automatically. Review the audio before filling these sections in.", "",
-        "### Overview and structure", "",
-        "### Speech, speakers and transcript", "",
-        "### Music, instruments, rhythm and arrangement", "",
-        "### Sound effects and ambience", "",
-        "### Recording, mixing and production", "",
-        "### Reconstruction notes and uncertainties", "",
+        "", "## Listening review", "",
+        *render_review(review),
     ])
     return "\n".join(lines)
 
 
-def analysis_json(path, stream, container, measurements, window_seconds):
+def analysis_json(path, stream, container, measurements, window_seconds, review=None):
     windows, duration, rms, peak = measurements
     return {
         "source": str(path),
@@ -204,6 +238,7 @@ def analysis_json(path, stream, container, measurements, window_seconds):
             {"start": round(start, 3), "end": round(end, 3)}
             for start, end in silence_spans(windows)
         ],
+        "review": review,
         "windows": [
             {
                 "start": round(start, 3),
@@ -222,19 +257,28 @@ def main(argv=None):
     parser.add_argument("-o", "--output", type=Path, default=Path("AUDIO.md"), help="output Markdown file")
     parser.add_argument("--window", type=float, default=WINDOW_SECONDS, help="fixed measurement window in seconds")
     parser.add_argument("--json", dest="json_output", type=Path, help="write machine-readable analysis JSON")
+    parser.add_argument("--review", type=Path, help="merge a structured listening review JSON file")
     args = parser.parse_args(argv)
     try:
         if not args.audio.is_file():
             raise AnalysisError(f"input not found: {args.audio}")
+        review = None
+        if args.review:
+            try:
+                review = json.loads(args.review.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise AnalysisError(f"could not read review: {exc}") from exc
+            if not isinstance(review, dict):
+                raise AnalysisError("review JSON must contain an object")
         stream, container = probe(args.audio)
         measurements = measure(args.audio, args.window)
-        text = report(args.audio, stream, container, measurements, args.window)
+        text = report(args.audio, stream, container, measurements, args.window, review)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as output:
             output.write(text)
         if args.json_output:
             args.json_output.parent.mkdir(parents=True, exist_ok=True)
-            data = analysis_json(args.audio, stream, container, measurements, args.window)
+            data = analysis_json(args.audio, stream, container, measurements, args.window, review)
             with args.json_output.open("x", encoding="utf-8") as output:
                 json.dump(data, output, ensure_ascii=False, indent=2)
                 output.write("\n")

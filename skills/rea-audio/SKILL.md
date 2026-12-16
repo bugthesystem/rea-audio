@@ -7,6 +7,7 @@ description: Break down music, speech, podcasts, sound effects, and mixed audio 
 
 1. Run `rea-audio <input> -o <output> --json <output.json>` to create the
    measured artifacts. The command requires FFmpeg and ffprobe.
+   Merge a listening review with `--review <review.json>`.
 2. Read `AUDIO.json` for measured metadata, timeline windows and silence spans.
    Read `AUDIO.md` for the report structure. Do not infer speech or instruments
    from level measurements.

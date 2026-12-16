@@ -23,6 +23,7 @@ Install Python 3.10+ and [FFmpeg](https://ffmpeg.org/) (both `ffmpeg` and
 python3 -m pip install .
 rea-audio /path/to/audio.mp3 -o AUDIO.md
 rea-audio /path/to/audio.mp3 -o out/AUDIO.md --json out/AUDIO.json --window 10
+rea-audio /path/to/audio.mp3 -o out/AUDIO.md --json out/AUDIO.json --review review.json
 ```
 
 FFmpeg-supported audio formats are accepted. Existing reports are never
@@ -48,6 +49,21 @@ The report follows a practical evidence chain:
 
 The JSON sidecar is designed for agent workflows and downstream tools. The
 Markdown report is the durable, human-readable result.
+
+Example `review.json`:
+
+```json
+{
+  "summary": "Two-speaker interview over quiet room tone.",
+  "structure": ["00:00 Intro", "00:18 Question", "01:02 Answer"],
+  "speech": [{"start": 18.0, "text": "Speaker A asks the opening question."}],
+  "music": "None detected.",
+  "sound_effects": [{"start": 61.2, "text": "Short room-door sound."}],
+  "production": {"stereo": "Center-heavy", "processing": "Likely noise reduction"},
+  "reconstruction": "Use a quiet room and two matched close microphones.",
+  "uncertainties": ["Speaker identities are unknown."]
+}
+```
 
 ## Development
 

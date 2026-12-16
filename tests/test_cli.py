@@ -37,7 +37,7 @@ class AudioTests(unittest.TestCase):
             text = output.read_text(encoding="utf-8")
             self.assertIn("00:10.000 | -inf", text)
             self.assertIn("00:10.000 | 00:10.500 | -6.0 | -6.0", text)
-            self.assertIn("Not analyzed automatically", text)
+            self.assertIn("Listening review: not provided.", text)
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(main([str(source), "-o", str(output)]), 1)
             self.assertEqual(output.read_text(encoding="utf-8"), text)
@@ -68,6 +68,34 @@ class AudioTests(unittest.TestCase):
             self.assertEqual(data["duration"], 1.0)
             self.assertEqual(len(data["windows"]), 1)
             self.assertEqual(data["windows"][0]["rms_dbfs"], None)
+
+    def test_review_merges_into_report_and_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "audio.wav"
+            markdown = Path(directory) / "AUDIO.md"
+            machine = Path(directory) / "AUDIO.json"
+            review = Path(directory) / "review.json"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(16000)
+                audio.writeframes(b"\x00\x00" * 16000)
+            review.write_text(json.dumps({
+                "summary": "A short dialogue clip.",
+                "speech": [{"start": 0.25, "text": "One speaker."}],
+                "uncertainties": ["Speaker identity unknown."],
+            }), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = main([
+                    str(source), "-o", str(markdown),
+                    "--json", str(machine), "--review", str(review),
+                ])
+            self.assertEqual(result, 0)
+            text = markdown.read_text(encoding="utf-8")
+            self.assertIn("A short dialogue clip.", text)
+            self.assertIn("00:00.250: One speaker.", text)
+            data = json.loads(machine.read_text(encoding="utf-8"))
+            self.assertEqual(data["review"]["uncertainties"], ["Speaker identity unknown."])
 
     def test_missing_ffmpeg_is_reported(self):
         with patch("rea_audio.cli.subprocess.Popen", side_effect=FileNotFoundError):
