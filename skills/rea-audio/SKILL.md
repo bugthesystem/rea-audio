@@ -5,19 +5,26 @@ description: Break down music, speech, podcasts, sound effects, and mixed audio 
 
 # Audio breakdown
 
-1. Run `rea-audio <input> -o <output>` to create the measured starting point.
-   The command requires FFmpeg and ffprobe. It does not interpret audio.
-2. If you have access to audio playback or a suitable audio model, listen to
-   the source and annotate relevant sections of the report. Otherwise, state
-   that listening-based analysis is unavailable; do not infer it from levels.
-3. Describe the audible structure and timestamps. For speech, include a
-   transcript and speaker turns only where discernible. For music, describe
-   instrumentation, rhythm, arrangement and production where audible. For
-   sound effects, describe events, ambience and timing. Omit irrelevant
-   sections or mark them not applicable.
-4. Distinguish observation from inference. Mark uncertain identifications,
-   unintelligible speech and unknown production methods explicitly. Do not
-   assert that audio is AI-generated, identify people, or claim a particular
-   tool was used without reliable evidence. Do not fabricate timestamps.
-5. Add practical reconstruction notes based on the audible evidence and
-   identify missing information. Keep the original measured timeline intact.
+1. Run `rea-audio <input> -o <output> --json <output.json>` to create the
+   measured artifacts. The command requires FFmpeg and ffprobe.
+2. Read `AUDIO.json` for measured metadata, timeline windows and silence spans.
+   Read `AUDIO.md` for the report structure. Do not infer speech or instruments
+   from level measurements.
+3. If you can play or listen to the source, review it section by section.
+   If you can only analyze a segment, state the unreviewed range.
+4. For every category, preserve timestamped evidence:
+   - **Speech:** transcript, speaker turns, language, prosody, transcription uncertainty.
+   - **Music:** section, tempo range, time signature, key or mode if supported,
+     instrument/voice roles, arrangement, dynamics and mixing observations.
+   - **Podcasts/dialogue:** speakers, turn-taking, pauses, room tone, editing.
+   - **Sound effects:** audible event, timestamp, source plausibility and role.
+   - **Ambience:** room, outdoor, crowd, weather, mechanical and spatial cues.
+   - **Production:** performance, recording quality, editing, processing,
+     stereo field, compression/limiting, artificial or synthesized cues.
+   - **Provenance:** only claim AI, sampled, live, stock or specific tool
+     origins when the evidence supports it.
+5. Use separate fields for confirmed observations, probable inferences and
+   unknowns. Never hallucinate missing transcripts, timestamps or tools.
+6. Finish with reconstruction inputs: reference stems, voice or speaker needs,
+   instrument/midi or score needs, SFX/ambience references, mix targets and
+   material that must be supplied by the user.
