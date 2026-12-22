@@ -1,0 +1,9 @@
+{
+  "name": "rea-audio",
+  "version": "0.4.0",
+  "description": "Break down any audio (tempo, key, chords, form, loudness, speech) into an AUDIO.md package, then make new, free music on its skeleton: variations and playlists synthesized from code, no samples.",
+  "author": { "name": "bugthesystem" },
+  "homepage": "https://github.com/bugthesystem/rea-audio",
+  "repository": "https://github.com/bugthesystem/rea-audio",
+  "keywords": ["audio", "music", "analysis", "remake", "playlist", "midi"]
+}

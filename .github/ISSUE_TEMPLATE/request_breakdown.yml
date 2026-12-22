@@ -1,0 +1,25 @@
+name: Analysis is wrong
+description: The tempo, key, chords or form is wrong for a track
+labels: ["analysis"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Track
+      description: A link or the title, and where in the track the problem is
+    validations:
+      required: true
+  - type: textarea
+    id: found
+    attributes:
+      label: What rea-audio said
+      description: Paste the relevant lines of `rea-audio summary`
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should be
+      description: The right tempo, key, chords or section boundaries, and how you know
+    validations:
+      required: true

@@ -1,0 +1,24 @@
+{
+  "name": "rea-audio",
+  "version": "0.4.0",
+  "description": "Break down any audio into an AUDIO.md package, then make new, free music on its skeleton.",
+  "author": { "name": "bugthesystem" },
+  "homepage": "https://github.com/bugthesystem/rea-audio",
+  "repository": "https://github.com/bugthesystem/rea-audio",
+  "keywords": ["audio", "music", "analysis", "remake", "playlist", "midi"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "rea-audio",
+    "shortDescription": "See how a track is built and make new versions of it",
+    "longDescription": "Measures tempo, beats, key, chords, sections, energy, loudness and stereo locally, writes a layered AUDIO.md package, guides a listening review, and makes new music on the same skeleton: variations in five styles and playlists ordered by key, tempo and energy. Every sound is synthesized from code, so the output has no sample licences. Needs the rea-audio CLI (bash scripts/install_skill.sh).",
+    "developerName": "bugthesystem",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/bugthesystem/rea-audio",
+    "defaultPrompt": [
+      "Use rea-audio to break down this track: ~/Music/ref.mp3",
+      "Make three variations of ~/Music/ref.mp3 in different styles",
+      "Make a 10-track playlist from these songs: ~/Music/a.mp3 ~/Music/b.mp3"
+    ]
+  }
+}
