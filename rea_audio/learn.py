@@ -95,8 +95,9 @@ def study(wav, out_dir, log=print):
     """Breakdown with stems, fitted drum kit and master profile for one track (each step skipped if done)."""
     from . import drumlab, master, pipeline, replay, synth
     out = Path(out_dir)
-    if not (out / "breakdown.json").exists() or not replay.find_stems(out):
-        pipeline.decompose(wav, out, adapters=("stems",), images=False, log=lambda *a: None)
+    if not (out / "breakdown.json").exists():
+        pipeline.decompose(wav, out, images=False, log=lambda *a: None)
+    replay.find_stems(out, separate=True)
     if not (out / "drumkit.json").exists():
         ref = drumlab.reference(out)
         kit, report = {}, {}
