@@ -12,6 +12,7 @@ import numpy as np
 from . import media, synth
 
 EQ_LIMIT_DB = 6.0
+LIFT_LIMIT_DB = 1.0  # a lift cannot add what a track lacks, it only makes a lone harsh hit louder
 CEILING = 10 ** (-1.0 / 20)  # -1 dBFS true-peak headroom
 
 
@@ -67,11 +68,11 @@ def target(profiles):
 
 
 def apply(stereo, goal):
-    """EQ toward the goal's balance and stereo width (at most EQ_LIMIT_DB per band), then loudness into a soft clipper."""
+    """EQ toward the goal's balance and stereo width (cutting freely, lifting gently), then loudness into a soft clipper."""
     own = spectrum(stereo.mean(axis=0))
     gap = np.asarray(goal["spectrum"] or own) - own  # no references: loudness only
     gap = np.convolve(gap - np.median(gap), np.ones(3) / 3, mode="same")
-    eq = np.clip(gap, -EQ_LIMIT_DB, EQ_LIMIT_DB)
+    eq = np.clip(gap, -EQ_LIMIT_DB, LIFT_LIMIT_DB)
     shaped = np.stack([synth.band_eq(ch, eq) for ch in stereo])
     if goal.get("width"):
         move = np.clip(np.asarray(goal["width"]) - width(shaped), -EQ_LIMIT_DB, EQ_LIMIT_DB)

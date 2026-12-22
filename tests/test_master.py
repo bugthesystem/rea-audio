@@ -16,6 +16,7 @@ class MasterTest(unittest.TestCase):
         before = np.abs(master.spectrum(dull.mean(0)) - goal["spectrum"]).mean()
         after = np.abs(master.spectrum(out.mean(0)) - goal["spectrum"]).mean()
         self.assertLess(after, before)
+        self.assertLessEqual(max(info["eq"]), master.LIFT_LIMIT_DB)
         self.assertLessEqual(np.abs(out).max(), master.CEILING + 1e-6)
 
     def test_width_moves_toward_the_reference(self):
