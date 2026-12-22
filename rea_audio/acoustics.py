@@ -103,8 +103,8 @@ def diarize(path, hf_token=None):
     except ImportError as exc:
         raise OptionalAnalysisError(f"Install diarization support: {sys.executable} -m pip install pyannote.audio") from exc
     try:
-        pipeline = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", use_auth_token=hf_token)
-        annotation = pipeline(str(path))
+        pipeline = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", token=hf_token)
+        annotation = pipeline(str(path)).speaker_diarization
         turns = []
         for turn, _, speaker in annotation.itertracks(yield_label=True):
             turns.append({"start": round(float(turn.start), 3), "end": round(float(turn.end), 3), "speaker": speaker})

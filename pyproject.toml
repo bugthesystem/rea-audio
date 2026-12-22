@@ -19,7 +19,7 @@ Source = "https://github.com/bugthesystem/rea-audio"
 
 [project.optional-dependencies]
 speech = ["faster-whisper>=1.0"]
-diarization = ["pyannote.audio>=3.1"]
+diarization = ["pyannote.audio>=4"]
 events = ["transformers>=4.40", "torch"]
 stems = ["demucs>=4.0"]
 dev = ["pytest>=8"]
