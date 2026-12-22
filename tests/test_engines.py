@@ -1,6 +1,7 @@
 import unittest
 
 from rea_audio import engines
+from rea_audio.media import AnalysisError
 
 
 def plan(energies, bars=64, tempo=130.0):
@@ -48,7 +49,7 @@ class EnginesTest(unittest.TestCase):
 
     def test_too_long_is_refused(self):
         realized = plan([0.5] * 12, bars=128, tempo=100)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(AnalysisError):
             engines.elevenlabs_body(engines.describe(realized, "techno"), realized, "techno")
 
 

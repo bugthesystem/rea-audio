@@ -8,10 +8,12 @@ search), or a text file with one "Artist - Title" or URL per line."""
 import json
 import re
 import shutil
-import subprocess
 import sys
 import urllib.request
 from pathlib import Path
+
+from .acoustics import run_checked
+from .media import AnalysisError
 
 LIBRARY = Path("out") / "library.json"
 
@@ -19,7 +21,7 @@ LIBRARY = Path("out") / "library.json"
 def _ytdlp():
     found = shutil.which("yt-dlp") or str(Path(sys.executable).parent / "yt-dlp")
     if not Path(found).exists():
-        raise RuntimeError("yt-dlp is needed to read playlists: pip install yt-dlp")
+        raise AnalysisError(f"yt-dlp is needed to find tracks: {sys.executable} -m pip install yt-dlp")
     return found
 
 
@@ -27,13 +29,13 @@ def spotify_tracks(url):
     """A Spotify playlist's public track list, from its embed page: [(search query, title)]."""
     match = re.search(r"playlist[/:]([A-Za-z0-9]+)", url)
     if not match:
-        raise ValueError(f"not a Spotify playlist link: {url}")
+        raise AnalysisError(f"not a Spotify playlist link: {url}")
     request = urllib.request.Request(f"https://open.spotify.com/embed/playlist/{match.group(1)}",
                                      headers={"User-Agent": "Mozilla/5.0"})
     page = urllib.request.urlopen(request, timeout=30).read().decode("utf-8", "replace")
     data = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', page, re.S)
     if not data:
-        raise ValueError("Spotify's page did not carry a track list; paste the tracks as a text file instead")
+        raise AnalysisError("Spotify's page did not carry a track list; paste the tracks as a text file instead")
     found = []
 
     def walk(node):
@@ -57,13 +59,16 @@ def playlist_tracks(source):
     """[(what to download, title)] for a playlist link, a text file of tracks or one 'Artist - Title'."""
     path = Path(source)
     if path.exists():
-        lines = [l.strip() for l in path.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+        try:
+            lines = [l.strip() for l in path.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+        except UnicodeDecodeError:
+            raise AnalysisError(f"{source} is not a list of tracks; for an audio file use rea-audio decompose") from None
         return [(l if l.startswith("http") else f"ytsearch1:{l}", l) for l in lines]
     if "spotify.com" in source:
         return spotify_tracks(source)
     if not source.startswith("http"):
         return [(f"ytsearch1:{source}", source)]
-    listing = subprocess.run([_ytdlp(), "--flat-playlist", "-J", source], capture_output=True, text=True, check=True)
+    listing = run_checked([_ytdlp(), "--flat-playlist", "-J", source])
     info = json.loads(listing.stdout)
     entries = info.get("entries") or [info]
     return [(e.get("url") or e.get("webpage_url"), e.get("title") or e.get("id")) for e in entries if e]
@@ -75,16 +80,14 @@ def slug(text):
 
 def fetch(target, downloads):
     """Download one track's audio as WAV; returns its path (kept: re-runs skip the download)."""
-    meta = subprocess.run([_ytdlp(), "--no-playlist", "--print", "id", "--skip-download", target],
-                          capture_output=True, text=True, check=True).stdout.split()
+    meta = run_checked([_ytdlp(), "--no-playlist", "--print", "id", "--skip-download", target]).stdout.split()
     if not meta:
-        raise ValueError(f"nothing found for {target}")
+        raise AnalysisError(f"nothing found for {target}")
     folder = Path(downloads) / meta[0]
     wav = folder / "source.wav"
     if not wav.exists():
         folder.mkdir(parents=True, exist_ok=True)
-        subprocess.run([_ytdlp(), "--no-playlist", "-x", "--audio-format", "wav", "-o", str(folder / "source.%(ext)s"),
-                        target], capture_output=True, text=True, check=True)
+        run_checked([_ytdlp(), "--no-playlist", "-x", "--audio-format", "wav", "-o", str(folder / "source.%(ext)s"), target])
     return wav
 
 

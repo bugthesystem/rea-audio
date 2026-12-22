@@ -6,8 +6,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from .media import AnalysisError
 
-class OptionalAnalysisError(RuntimeError):
+
+class OptionalAnalysisError(AnalysisError):
     pass
 
 
@@ -35,7 +37,7 @@ def transcribe(path, model="small", language=None, device="auto", output_dir=Non
     try:
         from faster_whisper import WhisperModel
     except ImportError as exc:
-        raise OptionalAnalysisError("Install speech support: pip install 'rea-audio[speech]'") from exc
+        raise OptionalAnalysisError(f"Install speech support: {sys.executable} -m pip install faster-whisper") from exc
     try:
         if device == "auto":
             try:
@@ -82,7 +84,7 @@ def event_tags(path, window=10.0, model="MIT/ast-finetuned-audioset-10-10-0.4593
     try:
         from transformers import pipeline
     except ImportError as exc:
-        raise OptionalAnalysisError("Install event support: pip install 'rea-audio[events]'") from exc
+        raise OptionalAnalysisError(f"Install event support: {sys.executable} -m pip install transformers torch") from exc
     try:
         classifier = pipeline("audio-classification", model=model)
         output = classifier(str(path), top_k=5, chunk_length_s=window, stride_length_s=window / 2)
@@ -100,7 +102,7 @@ def diarize(path, hf_token=None):
     try:
         from pyannote.audio import Pipeline
     except ImportError as exc:
-        raise OptionalAnalysisError("Install diarization support: pip install 'rea-audio[diarization]'") from exc
+        raise OptionalAnalysisError(f"Install diarization support: {sys.executable} -m pip install pyannote.audio") from exc
     try:
         pipeline = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", use_auth_token=hf_token)
         annotation = pipeline(str(path))
@@ -133,7 +135,7 @@ def stems(path, out_dir, model="htdemucs"):
             run_checked([sys.executable, "-m", "demucs", "-n", model, *device, "-o", str(out_dir), str(aligned)])
     except OptionalAnalysisError as exc:
         if "No module named demucs" in str(exc):
-            raise OptionalAnalysisError("Install stem support: pip install 'rea-audio[stems]'") from exc
+            raise OptionalAnalysisError(f"Install stem support: {sys.executable} -m pip install demucs") from exc
         raise
     wavs = sorted(out_dir.rglob("*.wav"))
     return {"model": model, "stem_files": [str(path) for path in wavs]}

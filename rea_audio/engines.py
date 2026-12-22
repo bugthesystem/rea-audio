@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from .genres import GENRES, ROLES as GENRE_ROLES
+from .media import AnalysisError
 
 
 ELEVENLABS_URL = "https://api.elevenlabs.io/v1/music"
@@ -121,7 +122,7 @@ def _chunks(sections):
     """Sections fitted to the engine's limits: 3-120 s a chunk, at most 30, at most 10 minutes."""
     total = sum(s["seconds"] for s in sections)
     if total > MAX_TOTAL:
-        raise ValueError(f"the plan runs {total / 60:.1f} min; engines take at most {MAX_TOTAL / 60:.0f} min")
+        raise AnalysisError(f"the plan runs {total / 60:.1f} min; engines take at most {MAX_TOTAL / 60:.0f} min")
     chunks = []
     for s in sections:
         pieces = max(1, int(-(-s["seconds"] // MAX_CHUNK)))
@@ -193,7 +194,7 @@ def send_elevenlabs(body, out_path, api_key=None, output_format="mp3_44100_192")
     """POST the plan to ElevenLabs; writes the audio and returns the response headers (they carry the song id)."""
     api_key = api_key or os.environ.get("ELEVENLABS_API_KEY")
     if not api_key:
-        raise ValueError("set ELEVENLABS_API_KEY in the environment to send to ElevenLabs")
+        raise AnalysisError("set ELEVENLABS_API_KEY in the environment to send to ElevenLabs")
     request = urllib.request.Request(f"{ELEVENLABS_URL}?output_format={output_format}", data=json.dumps(body).encode(),
                                      headers={"xi-api-key": api_key, "Content-Type": "application/json"}, method="POST")
     for attempt in range(5):  # rate limits (429) are retried with a growing wait

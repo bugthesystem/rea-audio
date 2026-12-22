@@ -138,7 +138,7 @@ def _sources(args):
         sources += [Path(v["package"]) for v in json.loads(learn.LIBRARY.read_text()).values()
                     if Path(v["package"]) not in sources]
     if len(sources) < 2:
-        raise AnalysisError("give two or more package folders, or --library after rea-audio learn")
+        raise AnalysisError("give two or more package folders, or --library with at least two learned tracks")
     return sources
 
 
