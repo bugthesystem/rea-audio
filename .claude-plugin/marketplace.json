@@ -1,0 +1,12 @@
+{
+  "name": "rea-audio",
+  "owner": { "name": "bugthesystem" },
+  "metadata": { "description": "Break down audio, then make new music on its skeleton." },
+  "plugins": [
+    {
+      "name": "rea-audio",
+      "source": "./",
+      "description": "Measure tempo, key, chords, form and loudness; review by listening; make free variations and playlists."
+    }
+  ]
+}
