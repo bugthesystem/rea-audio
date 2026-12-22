@@ -19,7 +19,7 @@ Neither SoundCloud nor Spotify publishes a ranked top ten of genres that we coul
 
 ## Hypnotic techno
 
-`hypnotic` is an eleventh, built from measurement instead of charts. We compared a relentless techno reference with a track of our own that felt weaker (`rea-audio compare`). In the reference the kick was missing from 0.6% of bars, against 16.3% in ours; the level moved 1.3 dB from bar to bar, against 10.5; and 14.8% of the pattern changed each bar, against 5.8%. So this plan has no breakdowns, stays on one note and asks for a small change every bar. Give it a reference folder and the master follows that track's tone and stereo width.
+`hypnotic` is an eleventh, built from measurement instead of charts. We compared a relentless techno reference with a track of our own that felt weaker (`rea-audio compare`). In the reference the kick was missing from 0.6% of bars, against 16.3% in ours; the loudness of its bars spans 1.3 dB, against 10.5; and 14.8% of the pattern changed each bar, against 5.8%. So this plan has no breakdowns, stays on one note and asks for a small change every bar. Give it a reference folder and the master follows that track's tone and stereo width.
 
 `techno`, `melodic` and `hightech` are planned from reference tracks instead, with `--library` or two or more breakdowns.
 

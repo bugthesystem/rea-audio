@@ -24,7 +24,7 @@ rea-audio decompose song.mp3 -o out/song
 rea-audio summary out/song
 ```
 
-Any file FFmpeg reads works, including video. This writes `out/song/AUDIO.md`, `audio/*.md`, `report.md`, `breakdown.json`, `waveform.png` and `spectrogram.png`. A three-minute song takes about two seconds.
+Any file FFmpeg reads works, including video. This writes `out/song/AUDIO.md`, `audio/*.md`, `report.md`, `breakdown.json`, `waveform.png` and `spectrogram.png`. A three-minute song takes a few seconds.
 
 ## 3. Listen and correct
 

@@ -36,7 +36,7 @@ Scores are in [eval/NOTES.md](../eval/NOTES.md).
 
 ## Optional models
 
-Speech transcription (faster-whisper), speaker turns (pyannote), sound-event tags (AudioSet AST) and vocal separation (demucs). See `skills/rea-audio/references/setup.md`.
+Speech transcription (faster-whisper), speaker turns (pyannote), sound-event tags (AudioSet AST) and stems: drums, bass, vocals and other (demucs). See `skills/rea-audio/references/setup.md`.
 
 ## Heard
 

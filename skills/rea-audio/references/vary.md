@@ -14,7 +14,7 @@ Styles:
 |---|---|---|
 | `lofi` | 68–90 | electric piano with sevenths, swung boom-bap drums, soft bass, bell melody, vinyl crackle |
 | `house` | 118–126 | four-on-the-floor, offbeat bass, side-chained pad, plucked arpeggio |
-| `techno` | 120–128 | rumbling four-on-the-floor, rolling sixteenth bass, dark side-chained pad, plucked arpeggio; melody only at peaks |
+| `techno` | 130–138 | rumbling four-on-the-floor, rolling sixteenth bass, dark side-chained pad, plucked arpeggio; melody only at peaks |
 | `melodic` | 118–126 | melodic techno: four-on-the-floor, rolling bass, wide seventh-chord pads, lead and arpeggio |
 | `synthwave` | 92–118 | eighth-note bass, big backbeat, wide pad, square lead |
 | `ambient` | 56–84 | long pads, sparse bells, little or no drums, large space |
@@ -48,7 +48,7 @@ Every render develops rather than loops: 8-bar phrases end in a fill or a kick d
 
 ## Techno harmony
 
-`techno` writes harmony the way the genre does: one chord per 4 bars, snapped to a small palette near home (minor: i, ♭VI, ♭VII, iv, ♭III; major: I, IV, V, vi), every section starting on the home chord. Stabs are a triad with the octave on top, moved in parallel and kept low (a minor 7th would hold the relative major and an add-9 leans to the minor fifth, and both blur the key). Acid notes are snapped to the scale. A blend in B minor reads back from its own analysis as B minor at 0.95.
+`techno` writes harmony the way the genre does: one chord per 4 bars (2 in loud sections), snapped to a small palette near home (minor: i, ♭VI, ♭VII, iv, ♭III; major: I, IV, V, vi), every section starting on the home chord. Stabs are a triad with the octave on top, moved in parallel and kept low (a minor 7th would hold the relative major and an add-9 leans to the minor fifth, and both blur the key). Acid notes are snapped to the scale. A blend in B minor reads back from its own analysis as B minor at 0.95.
 
 ## Hook, builds and groove (techno)
 

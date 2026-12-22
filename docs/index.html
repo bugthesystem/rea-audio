@@ -183,7 +183,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-betw
 
 <section class="band" id="use"><div class="wrap">
   <h2>From one track to the next</h2>
-  <p class="lead">Six commands, with what they printed for Undertow. The last plan draws on a library of other tracks.</p>
+  <p class="lead">Six commands and what they found in Undertow, shortened to fit. The last plan draws on a library of other tracks.</p>
   <ol class="steps" id="steps">
     <li style="--c:#c98a2e"><button class="step" type="button" aria-expanded="false" aria-controls="t0"><span><b>Install</b><span>Adds the command and the skill for your AI agent.</span></span></button><div class="term" id="t0" hidden><pre class="cmd">git clone https://github.com/bugthesystem/rea-audio
 cd rea-audio && bash scripts/install_skill.sh</pre><pre class="out" tabindex="0">You need <b>FFmpeg</b> and <b>Python 3.10</b> or newer.
@@ -201,14 +201,14 @@ Loudness: <b>-10.9 LUFS</b>, range 6.5, true peak -0.5
 ? Key D minor is uncertain (0.62); D major is close.
 
 Wrote <b>out/undertow/AUDIO.md</b></pre><button class="copy" type="button">Copy command</button></div></li>
-    <li style="--c:#3f8f7c"><button class="step" type="button" aria-expanded="false" aria-controls="t2"><span><b>Check it by ear</b><span>Rebuilds the track from its measurements and scores each layer out of 100.</span></span></button><div class="term" id="t2" hidden><pre class="cmd">rea-audio replay out/undertow --stems --mp3</pre><pre class="out" tabindex="0">kick    <b>71.3</b>
-clap    <b>74.1</b>
+    <li style="--c:#3f8f7c"><button class="step" type="button" aria-expanded="false" aria-controls="t2"><span><b>Check it by ear</b><span>Rebuilds the track from its measurements and scores each layer out of 100.</span></span></button><div class="term" id="t2" hidden><pre class="cmd">rea-audio replay out/undertow --stems --mp3</pre><pre class="out" tabindex="0">kick    <b>79.0</b>
+clap    <b>75.5</b>
 hat     <b>61.5</b>
-bass    <b>68.0</b>
-harmony <b>93.2</b>
-timbre  <b>78.6</b>
-level   <b>97.6</b>
-overall <b>77.8</b>
+bass    <b>69.8</b>
+harmony <b>93.7</b>
+timbre  <b>79.2</b>
+level   <b>97.9</b>
+overall <b>79.5</b>
 
 out/undertow/replay.mp3
 out/undertow/overlay.mp3</pre><button class="copy" type="button">Copy command</button></div></li>
@@ -257,14 +257,14 @@ dry run: nothing sent.</pre><button class="copy" type="button">Copy command</but
   </div>
   <div class="extras">
     <div><h3>Extra listening</h3><p>Install <code>rea-audio[stems]</code>, <code>[speech]</code>, <code>[diarization]</code> or <code>[events]</code> to add stems, words, speakers and sound events.</p></div>
-    <div><h3>Keys for services</h3><p>Put <code>ELEVENLABS_API_KEY</code>, <code>FAL_KEY</code> or <code>HF_TOKEN</code> in <code>.env</code>. It stays out of git and is never printed.</p></div>
+    <div><h3>Keys for services</h3><p>Put <code>ELEVENLABS_API_KEY</code> in <code>.env</code> to use a music engine. The file stays out of git and the key is never printed.</p></div>
     <div><h3>Repeatable results</h3><p>In code, the same <code>--seed</code> gives the same track. Change it for a new sound, kit and progression.</p></div>
   </div>
 </div></section>
 
 <section class="band moss" id="expect"><div class="wrap">
   <h2>How far to trust it</h2>
-  <p class="lead">Tested on 30 tracks with known answers. Run <code>rea-audio eval</code> and you get the same table. A three-minute song takes about two seconds without stems, and nothing is uploaded.</p>
+  <p class="lead">Tested on 30 tracks with known answers. Run <code>rea-audio eval</code> and you get the same table. A three-minute song takes a few seconds without stems, and nothing is uploaded.</p>
   <div class="proof">
     <svg viewBox="-200 -200 400 400" aria-hidden="true"><g fill="none" stroke-width="20" stroke-linecap="butt" transform="rotate(180)"><circle r="180" stroke="var(--pine)"/><circle r="180" stroke="var(--drums)" pathLength="100" stroke-dasharray="86.7 100"/><circle r="150" stroke="var(--pine)"/><circle r="150" stroke="var(--bass)" pathLength="100" stroke-dasharray="91.6 100"/><circle r="120" stroke="var(--pine)"/><circle r="120" stroke="var(--sections)" pathLength="100" stroke-dasharray="87.1 100"/><circle r="90" stroke="var(--pine)"/><circle r="90" stroke="var(--other)" pathLength="100" stroke-dasharray="83.3 100"/></g><path d="M-196 0H-60" stroke="var(--text)" stroke-width="1.5"/><circle cx="-196" r="3.5" fill="var(--text)"/></svg>
     <ul><li style="--c:var(--drums)"><strong>86.7%</strong><span>of tempos within half a percent; all of them when half and double time count</span></li><li style="--c:var(--bass)"><strong>91.6%</strong><span>of the chord timeline right</span></li><li style="--c:var(--sections)"><strong>87.1</strong><span>score for finding where sections change, within 3 seconds</span></li><li style="--c:var(--other)"><strong>83.3%</strong><span>of keys exactly right</span></li></ul>

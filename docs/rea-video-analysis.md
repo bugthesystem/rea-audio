@@ -11,4 +11,4 @@ rea-audio is shaped after [rea-video](https://github.com/JuneYaooo/rea-video), s
 | Remake plan per shot (capsule-cinema, ChatCut, code) | `vary` and `playlist`: new music on the skeleton, synthesized in code |
 | Skill + references, `AGENTS.md`, `scripts/install_skill.sh`, Claude Code / Codex / agents plugin manifests | The same set |
 
-Where they differ: rea-video's remakes call paid video models after a dry run, while rea-audio's default engine is local and free and its output carries no sample licences. Hosted music models could be added later as optional engines, with a dry run and a cost confirmation first, and each track would record the engine's licence terms.
+Where they differ: rea-video's remakes call paid video models after a dry run, while rea-audio's default engine is local and free and its output carries no sample licences. Hosted music models are optional, through `generate`.

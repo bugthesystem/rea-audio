@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "rea-audio",
     "shortDescription": "See how a track is built and make new versions of it",
-    "longDescription": "Measures tempo, beats, key, chords, sections, energy, loudness and stereo locally, writes a layered AUDIO.md package, guides a listening review, and makes new music on the same skeleton: variations in five styles and playlists ordered by key, tempo and energy. Every sound is synthesized from code, so the output has no sample licences. Needs the rea-audio CLI (bash scripts/install_skill.sh).",
+    "longDescription": "Measures tempo, beats, key, chords, sections, energy, loudness and stereo locally, writes a layered AUDIO.md package, guides a listening review, and makes new music on the same skeleton: variations in seven styles and playlists ordered by key, tempo and energy. Every sound is synthesized from code, so the output has no sample licences. Needs the rea-audio CLI (bash scripts/install_skill.sh).",
     "developerName": "bugthesystem",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],
