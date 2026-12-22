@@ -32,7 +32,7 @@ def measure(out_dir):
     hits = {part: _pattern([t for t, _ in drums[part]], starts, length) for part in transcribe.PARTS}
     hits["bass"] = _pattern([b[0] for b in bass], starts, length)
     grid = np.concatenate(list(hits.values()), axis=1)
-    changed = lambda gap: 100 * float(np.mean(grid[gap:] != grid[:-gap])) if len(grid) > gap else 0.0
+    changed = lambda gap: 100 * float(np.mean(grid[gap:] != grid[:-gap])) if len(grid) > gap else None
     stereo = media.decode(source, synth.SR, 2)
     mid, side = stereo.mean(axis=0), (stereo[0] - stereo[1]) / 2
     level = [20 * np.log10(np.sqrt(np.mean(mid[int(b["start"] * synth.SR):int(b["end"] * synth.SR)] ** 2)) + 1e-9)
@@ -41,7 +41,7 @@ def measure(out_dir):
     m, s = master.powers(mid), master.powers(side)
     share = lambda lo, hi: (synth.BANDS[:-1] >= lo * 0.99) & (synth.BANDS[:-1] < hi * 0.99)
     ratio = lambda a, b: float(10 * np.log10((a.sum() + 1e-12) / (b.sum() + 1e-12)))
-    rows = {"Tempo, BPM": music["tempo"]["bpm"], "Bars": len(starts),
+    rows = {"Tempo, BPM": float((package.get("review") or {}).get("tempo") or music["tempo"]["bpm"]), "Bars": len(starts),
             "Bars without a kick, %": 100 * float(np.mean(hits["kick"].sum(axis=1) < 2)),
             "Loudness range between bars, dB": float(np.percentile(level, 95) - np.percentile(level, 5)),
             "Kicks a bar": float(hits["kick"].sum(axis=1).mean()), "Claps a bar": float(hits["clap"].sum(axis=1).mean()),

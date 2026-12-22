@@ -21,7 +21,7 @@ class Grid:
     def __init__(self, beats, phase=0, meter=4):
         beats = [float(b) for b in beats]
         period = float(np.median(np.diff(beats)))
-        lead = int(round(beats[0] / period))
+        lead = int(round(beats[0] / period)) or int(beats[0] > period / 4)  # shorter would need an absurd first tempo
         if lead == 0:  # the first beat is the start of the file
             beats[0] = 0.0
         self.meter = meter
@@ -80,13 +80,17 @@ def export(out_dir, to=None, separate=False, log=print):
     out = Path(out_dir)
     to = Path(to or out / "project")
     breakdown = pipeline.load(out)
-    music, _ = package.effective(breakdown)
+    music, corrected = package.effective(breakdown)
     beats = music.get("beats") or []
     if len(beats) < 8:
         raise media.AnalysisError("no beat grid in this breakdown, so there is nothing to line up")
     end = breakdown["source"]["duration"]
     chords, sections = music.get("chords") or [], music.get("sections") or []
-    grid = Grid(beats, music.get("downbeat_phase", 0) or 0, music.get("meter", 4))
+    bpm, phase, meter = music["tempo"]["bpm"], music.get("downbeat_phase", 0) or 0, music.get("meter", 4)
+    step = next((s for s in (2, 0.5) if abs(bpm / s / corrected.get("tempo", bpm) - 1) < 0.04), 1)  # heard at half or double time
+    at = np.arange(phase % max(step, 1), len(beats) - 0.99, step)
+    beats, phase, bpm = np.interp(at, range(len(beats)), beats).tolist(), int((phase - at[0]) / step) % meter, bpm / step
+    grid = Grid(beats, phase, meter)
     stems = replay.find_stems(out, separate=separate)
     source = breakdown["source"]["path"]
     sound = lambda part: media.decode(stems.get(part, source), analyze.SR, 1)[0]
@@ -97,7 +101,7 @@ def export(out_dir, to=None, separate=False, log=print):
     to.mkdir(parents=True, exist_ok=True)
     title = Path(breakdown["source"]["name"]).stem
     markers = [(grid.to_quarter(s["start"]), f"{s['label']} {s.get('role') or ''}".strip()) for s in sections]
-    midi.write(to / "song.mid", heard, music["tempo"]["bpm"], meter=grid.meter, title=title,
+    midi.write(to / "song.mid", heard, bpm, meter=grid.meter, title=title,
                tempos=grid.tempos(), markers=markers, pickup=grid.pickup)
     if stems:
         (to / "stems").mkdir(exist_ok=True)
@@ -108,7 +112,6 @@ def export(out_dir, to=None, separate=False, log=print):
         (to / name).write_text("".join(f"{a:.6f}\t{b:.6f}\t{text}\n" for a, b, text in rows), encoding="utf-8")
     labels("sections.txt", [(s["start"], s["end"], f"{s['label']} {s.get('role') or ''}".strip()) for s in sections])
     labels("chords.txt", [(c["start"], c["end"], chord_name(c["chord"])) for c in chords])
-    phase = music.get("downbeat_phase", 0) or 0
     labels("beats.txt", [(b, b, str((i - phase) % grid.meter + 1)) for i, b in enumerate(beats)])
     with open(to / "notes.csv", "w", newline="", encoding="utf-8") as handle:
         table = csv.writer(handle)
@@ -123,6 +126,6 @@ def export(out_dir, to=None, separate=False, log=print):
     unsure = [part for part in ("kick", "clap") if doubt.get(part, 0) > 0.2]
     if unsure:
         log(f"check by ear: {' and '.join(unsure)}. Many hits are close calls, often because the track has other percussion there")
-    (to / "project.json").write_text(json.dumps({"title": title, "bpm": music["tempo"]["bpm"], "notes": counts,
+    (to / "project.json").write_text(json.dumps({"title": title, "bpm": round(bpm, 1), "notes": counts,
                                                  "from_stems": sorted(stems), "close_calls": doubt}, indent=1) + "\n", encoding="utf-8")
     return to

@@ -46,7 +46,7 @@ def read(path):
 
 class ExportTest(unittest.TestCase):
     def test_midi_stays_on_a_drifting_recording(self):
-        for first, phase in ((0.476, 3), (0.01, 0), (1.9, 2), (0.3, 1)):
+        for first, phase in ((0.476, 3), (0.01, 0), (1.9, 2), (0.3, 1), (0.2, 0)):
             period = 0.46 + 0.03 * np.sin(np.arange(200) / 25)  # drifts between 122 and 140 BPM
             beats = np.concatenate([[first], first + np.cumsum(period)])
             grid = export.Grid(beats, phase)
@@ -61,6 +61,8 @@ class ExportTest(unittest.TestCase):
             self.assertEqual(len(kicks), 200)
             self.assertLess(np.abs(kicks[1:] - beats[1:200]).max(), 0.008)  # 8 ms, well under a 16th
             self.assertAlmostEqual(markers[0][0], beats[phase], delta=0.005)
+            second = grid.to_quarter(float(beats[1]))
+            self.assertAlmostEqual(second, round(second), delta=0.05)
             # The first downbeat sits on a bar line.
             quarter = grid.to_quarter(float(beats[phase]))
             self.assertAlmostEqual((quarter - (meters[1][0] if grid.pickup else 0)) % 4, 0, delta=0.03)
