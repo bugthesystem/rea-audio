@@ -4,6 +4,7 @@ import argparse
 import os
 import sys
 import json
+import shutil
 from pathlib import Path
 
 from . import __version__
@@ -114,13 +115,14 @@ def _engine(args, realized, goal):
         audio, info = master.apply(audio, goal)
         wav = take / f"{name}.wav"
         synth.write_wav(wav, audio)
+        shutil.rmtree(take / "listen", ignore_errors=True)  # from an earlier run
         heard = engines.listen(wav, realized, sections, goal, take / "listen")
         (take / "listen.json").write_text(json.dumps(heard, indent=1) + "\n", encoding="utf-8")
         print(f"{wav}  {info['lufs']} LUFS · listened: {heard['score']}/100 {heard['parts']} · heard {heard['heard']}")
         takes.append((heard["score"], wav))
     best = max(takes)[1]
     (folder / f"{name}.wav").unlink(missing_ok=True)
-    (folder / f"{name}.wav").symlink_to(best.relative_to(folder))
+    shutil.copyfile(best, folder / f"{name}.wav")
     print(f"best take: {best}")
 
 
@@ -146,7 +148,7 @@ def cmd_play(args):
     """Every generated track as one playlist, best listening score first; plays them back to back."""
     import subprocess
     tracks = []
-    for folder in sorted(Path(args.folder).iterdir()):
+    for folder in sorted(Path(args.folder).glob("*")):
         wav = folder / f"{folder.name}.wav"
         if not wav.exists():
             continue
@@ -166,7 +168,7 @@ def cmd_play(args):
     try:
         for n, (score, wav) in enumerate(tracks, 1):
             print(f"▶ {n}/{len(tracks)}  {wav.stem}  (listened {score:.0f}/100)  Ctrl-C to stop")
-            subprocess.run(["afplay", str(wav)], check=False)
+            subprocess.run(["ffplay", "-v", "error", "-nodisp", "-autoexit", str(wav)], check=False)
     except KeyboardInterrupt:
         print("\nstopped")
 
