@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .media import AnalysisError
+from .media import AnalysisError, decode
 
 
 class OptionalAnalysisError(AnalysisError):
@@ -89,13 +89,10 @@ def event_tags(path, window=10.0, model="MIT/ast-finetuned-audioset-10-10-0.4593
         raise OptionalAnalysisError(f"Install event support: {sys.executable} -m pip install transformers torch") from exc
     try:
         classifier = pipeline("audio-classification", model=model)
-        output = classifier(str(path), top_k=5, chunk_length_s=window, stride_length_s=window / 2)
-        if isinstance(output, list) and output and isinstance(output[0], list):
-            rows = []
-            for chunk in output:
-                rows.extend(chunk)
-            return {"model": model, "labels": rows[:100]}
-        return {"model": model, "labels": output[:100]}
+        audio, size = decode(path, 16000)[0], int(window * 16000)  # the model hears one window at a time
+        labels = [{"start": i / 16000, **row} for i in range(0, max(1, len(audio) - 1600), size)
+                  for row in classifier(audio[i:i + size], top_k=5)]
+        return {"model": model, "labels": labels}
     except Exception as exc:
         raise OptionalAnalysisError(f"Sound event analysis failed: {exc}") from exc
 
