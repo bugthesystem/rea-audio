@@ -11,7 +11,7 @@ from rea_audio import compose, evaluate, synth
 class EvaluateTest(unittest.TestCase):
     def test_keys_are_read_however_they_are_written(self):
         for text, key in (("F# minor", (6, "minor")), ("Gb maj", (6, "major")), ("Ebm", (3, "minor")), ("C", (0, "major")),
-                          ("a minor", (9, "minor")), ("A:min", (9, "minor")), ("Cb major", (11, "major")), ("unknown", None), ("", None)):
+                          ("a minor", (9, "minor")), ("F#-minor", (6, "minor")), ("A:min", (9, "minor")), ("Cb major", (11, "major")), ("unknown", None), ("", None)):
             self.assertEqual(evaluate.read_key(text), key, text)
 
     def test_each_note_is_matched_once(self):
@@ -25,7 +25,7 @@ class EvaluateTest(unittest.TestCase):
             (d / "labels").mkdir()
             synth.write_wav(d / "a.wav", compose.render(compose.arrange(plan, "house", seed=1), 124, "house", seed=1)[:, :synth.SR * 40])
             (d / "labels" / "a.bpm").write_text("124.0\n")
-            (d / "labels" / "a.beats").write_text("\n".join(f"{i * 60 / 124:.3f} {i % 4 + 1}" for i in range(48)))
+            (d / "labels" / "a.beats").write_text("time,beat\n" + "\n".join(f"{i * 60 / 124:.3f} {i % 4 + 1}" for i in range(48)))
             row = evaluate.run_dataset(d, jobs=1)[0]
             self.assertTrue(row["tempo"])
             self.assertAlmostEqual(rea_audio.decompose(d / "a.wav")["music"]["tempo"]["bpm"], 124, delta=0.3)

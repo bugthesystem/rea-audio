@@ -205,10 +205,10 @@ def cmd_eval(args):
         rows = evaluate.run_dataset(args.dataset, limit=args.count, jobs=args.jobs, progress=_log)
         text = evaluate.dataset_markdown(rows, args.dataset.name)
     elif args.notes:
-        count, seed = args.count or 18, args.seed or 900
+        count, seed = args.count or 18, 900 if args.seed is None else args.seed
         text = evaluate.notes_markdown(evaluate.run_notes(count, seed, jobs=min(args.jobs, 3), progress=_log), count, seed)
     else:
-        count, seed = args.count or 30, args.seed or 2026
+        count, seed = args.count or 30, 2026 if args.seed is None else args.seed
         text = evaluate.results_markdown(evaluate.run(count, seed, progress=_log), count, seed)
     if args.write:
         Path(args.write).parent.mkdir(parents=True, exist_ok=True)

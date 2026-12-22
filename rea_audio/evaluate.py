@@ -8,6 +8,7 @@ recordings; RESULTS.md says so.
 """
 
 import subprocess
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -285,8 +286,7 @@ AUDIO = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aiff", ".aif"}
 
 def read_key(text):
     """'F# minor', 'Bb maj', 'Ebm' or 'C' as (pitch class, mode), or None."""
-    import re
-    found = re.match(r"\s*([A-Ga-g])([#b♯♭]?)\s*[:\s]?\s*(\w*)", text)
+    found = re.match(r"\s*([A-Ga-g])([#b♯♭]?)[\s:-]*(\w*)", text)
     if not found:
         return None
     letter, accidental, mode = found.groups()
@@ -319,7 +319,7 @@ def _labelled(job):
             found = (compose.PITCHES.index(key["tonic"]), key["mode"]) if key else None
             row.update(key=found == truth, key_mirex=key_score(truth, found) if found else 0.0)
     if ".beats" in labels:
-        truth = [float(line.split()[0]) for line in labels[".beats"].read_text().splitlines() if line.strip()]
+        truth = [float(t) for t in re.findall(r"^\s*(\d+(?:\.\d+)?)", labels[".beats"].read_text(), re.M)]  # skips headers
         hits, a, b = match([t for t in truth if t >= 5], [t for t in result.get("beats") or [] if t >= 5], 0.07)
         row["beats"] = 2 * hits / max(a + b, 1)
     return row
@@ -333,8 +333,9 @@ def run_dataset(folder, limit=None, jobs=4, progress=print):
     labels = {}
     for p in files:
         if p.suffix.lower() in (".bpm", ".key", ".beats"):
-            labels.setdefault(p.stem, {})[p.suffix.lower()] = p
-    work = [(p, labels[p.stem]) for p in files if p.suffix.lower() in AUDIO and p.stem in labels][:limit]
+            for name in (p.stem, p.with_suffix("")):  # anywhere under the folder, or right beside the audio
+                labels.setdefault(name, {})[p.suffix.lower()] = p
+    work = [(p, labels.get(p.with_suffix("")) or labels[p.stem]) for p in files if p.suffix.lower() in AUDIO and p.stem in labels][:limit]
     if not work:
         raise media.AnalysisError(f"no audio with .bpm, .key or .beats labels of the same name under {folder}")
     rows = []
