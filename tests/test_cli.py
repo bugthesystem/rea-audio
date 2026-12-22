@@ -145,6 +145,7 @@ class Commands(unittest.TestCase):
             render_plan(src)
             quiet(main, ["decompose", str(src), "-o", str(out), "--no-images"])
             quiet(main, ["review", str(out)])
+            self.assertEqual(quiet(main, ["apply-review", str(out)]), 1)  # still blank
             (out / "review_answers.json").write_text(json.dumps({"key": "Bb minor", "tempo": "fast"}))
             self.assertEqual(quiet(main, ["apply-review", str(out)]), 1)
 

@@ -107,6 +107,12 @@ def apply(out_dir, by):
         answers = _clean(json.loads(path.read_text(encoding="utf-8")))
     except json.JSONDecodeError as exc:
         raise media.AnalysisError(f"review_answers.json is not valid JSON: {exc}") from exc
+    answers["sections"] = [s for s in answers.get("sections", []) if s.keys() - {"id", "start", "end"}]
+    if answers.get("provenance") == {"verdict": "unknown"}:
+        del answers["provenance"]
+    answers = _clean(answers)
+    if not answers:
+        raise media.AnalysisError("review_answers.json is still blank; fill in what you heard first")
     problems = validate(answers)
     if problems:
         raise media.AnalysisError("; ".join(problems))
