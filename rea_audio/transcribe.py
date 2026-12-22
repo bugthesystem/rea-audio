@@ -11,7 +11,7 @@ SR = analyze.SR
 HOP = 220  # 10 ms
 FPS = SR / HOP
 PARTS = ("kick", "clap", "hat")
-QUIET = 0.03  # a stem that never passes -30 dBFS is what separation left behind, not an instrument
+QUIET = 0.02  # a stem that never passes -34 dBFS is what separation left behind, not an instrument
 
 
 def _mel(y, n_fft=1024, bands=56):

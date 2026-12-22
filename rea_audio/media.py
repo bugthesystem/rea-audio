@@ -49,7 +49,8 @@ def decode(path, sr, channels=1):
     try:
         result = subprocess.run(
             ["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-map", "0:a:0", "-vn",
-             "-ac", str(channels), "-ar", str(sr), "-f", "f32le", "pipe:1"],
+             "-ac", str(channels), "-rematrix_maxval", "1",  # folding to mono must not add 3 dB
+             "-ar", str(sr), "-f", "f32le", "pipe:1"],
             capture_output=True, check=True,
         )
     except FileNotFoundError as exc:
