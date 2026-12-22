@@ -97,51 +97,59 @@ def degrade(src, dst, condition):
     return src
 
 
-def run(count=24, seed=2026, conditions=("clean", "mp3", "noise"), progress=print):
-    rng = np.random.default_rng(seed)
+def _track_job(job):
+    i, plan, style, tempo, conditions = job
     rows = []
-    styles = list(EVAL_STYLES)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        for i in range(count):
-            plan = compose.random_plan(rng)
-            style = styles[i % len(styles)]
-            low, high = compose.STYLES[style]["tempo"]
-            tempo = float(round(rng.uniform(low, high)))
-            notes = compose.arrange(plan, style, seed=i, develop=False)
-            audio = compose.render(notes, tempo, style, seed=i)
-            src = tmp / f"track{i}.wav"
-            synth.write_wav(src, audio)
-            truth_chords, truth_bounds = truth_timeline(plan, tempo)
-            for condition in conditions:
-                path = degrade(src, tmp / f"track{i}_{condition}.wav", condition)
-                started = time.time()
-                mono = media.decode(path, analyze.SR)[0]
-                stereo = media.decode(path, 44100, 2)
-                result = analyze.analyze(mono, stereo, 44100)
-                seconds = time.time() - started
-                bpm = result["tempo"]["bpm"] or 0
-                ratio = bpm / tempo if tempo else 0
-                key = result.get("key")
-                found_key = (compose.PITCHES.index(key["tonic"]), key["mode"]) if key else (None, None)
-                truth_key = (plan["key"], plan["mode"])
-                found_bounds = [s["start"] for s in result["sections"]] + ([result["sections"][-1]["end"]] if result["sections"] else [])
-                rows.append({
-                    "track": i, "style": style, "condition": condition, "tempo": tempo, "found_bpm": bpm,
-                    "tempo_exact": abs(ratio - 1) <= 0.005,
-                    "tempo_acc1": abs(ratio - 1) <= 0.04,
-                    "tempo_acc2": any(abs(ratio - m) <= 0.04 * m for m in (1, 2, 0.5, 3, 1 / 3)),
-                    "key_exact": found_key == truth_key,
-                    "key_mirex": key_score(truth_key, found_key) if key else 0.0,
-                    "key_relative": relative(truth_key, found_key) if key else False,
-                    "chords": chord_recall(truth_chords, result.get("chords", [])),
-                    "bounds_3s": boundary_f(truth_bounds, found_bounds, 3.0),
-                    "bounds_05s": boundary_f(truth_bounds, found_bounds, 0.5),
-                    "music": max(result["kind"], key=result["kind"].get) == "music",
-                    "seconds": seconds, "duration": result["duration"],
-                })
+        notes = compose.arrange(plan, style, seed=i, develop=False)
+        audio = compose.render(notes, tempo, style, seed=i)
+        src = tmp / f"track{i}.wav"
+        synth.write_wav(src, audio)
+        truth_chords, truth_bounds = truth_timeline(plan, tempo)
+        for condition in conditions:
+            path = degrade(src, tmp / f"track{i}_{condition}.wav", condition)
+            started = time.time()
+            mono = media.decode(path, analyze.SR)[0]
+            stereo = media.decode(path, 44100, 2)
+            result = analyze.analyze(mono, stereo, 44100)
+            seconds = time.time() - started
+            bpm = result["tempo"]["bpm"] or 0
+            ratio = bpm / tempo if tempo else 0
+            key = result.get("key")
+            found_key = (compose.PITCHES.index(key["tonic"]), key["mode"]) if key else (None, None)
+            truth_key = (plan["key"], plan["mode"])
+            found_bounds = [s["start"] for s in result["sections"]] + ([result["sections"][-1]["end"]] if result["sections"] else [])
+            rows.append({
+                "track": i, "style": style, "condition": condition, "tempo": tempo, "found_bpm": bpm,
+                "tempo_exact": abs(ratio - 1) <= 0.005,
+                "tempo_acc1": abs(ratio - 1) <= 0.04,
+                "tempo_acc2": any(abs(ratio - m) <= 0.04 * m for m in (1, 2, 0.5, 3, 1 / 3)),
+                "key_exact": found_key == truth_key,
+                "key_mirex": key_score(truth_key, found_key) if key else 0.0,
+                "key_relative": relative(truth_key, found_key) if key else False,
+                "chords": chord_recall(truth_chords, result.get("chords", [])),
+                "bounds_3s": boundary_f(truth_bounds, found_bounds, 3.0),
+                "bounds_05s": boundary_f(truth_bounds, found_bounds, 0.5),
+                "music": max(result["kind"], key=result["kind"].get) == "music",
+                "seconds": seconds, "duration": result["duration"],
+            })
+    return rows
+
+
+def run(count=24, seed=2026, conditions=("clean", "mp3", "noise"), jobs=4, progress=print):
+    from concurrent.futures import ProcessPoolExecutor
+    rng = np.random.default_rng(seed)
+    styles, work = list(EVAL_STYLES), []
+    for i in range(count):
+        plan, style = compose.random_plan(rng), styles[i % len(styles)]
+        work.append((i, plan, style, float(round(rng.uniform(*compose.STYLES[style]["tempo"]))), conditions))
+    rows = []
+    with ProcessPoolExecutor(jobs) as pool:
+        for i, found in enumerate(pool.map(_track_job, work)):
+            rows += found
             if progress:
-                progress(f"track {i + 1}/{count} {style} done")
+                progress(f"track {i + 1}/{count} {work[i][2]} done")
     return rows
 
 

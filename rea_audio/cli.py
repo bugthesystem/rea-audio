@@ -209,7 +209,7 @@ def cmd_eval(args):
         text = evaluate.notes_markdown(evaluate.run_notes(count, seed, jobs=min(args.jobs, 3), progress=_log), count, seed)
     else:
         count, seed = args.count or 30, 2026 if args.seed is None else args.seed
-        text = evaluate.results_markdown(evaluate.run(count, seed, progress=_log), count, seed)
+        text = evaluate.results_markdown(evaluate.run(count, seed, jobs=args.jobs, progress=_log), count, seed)
     if args.write:
         Path(args.write).parent.mkdir(parents=True, exist_ok=True)
         Path(args.write).write_text(text, encoding="utf-8")
@@ -351,7 +351,7 @@ def parser():
     e.add_argument("--seed", type=int, help="which tracks to synthesize (2026; 900 with --notes)")
     e.add_argument("--notes", action="store_true", help="score drum hits and bass notes instead (needs demucs)")
     e.add_argument("--dataset", type=Path, help="score your own labelled recordings: audio with .bpm, .key or .beats files of the same name")
-    e.add_argument("--jobs", type=int, default=4, help="tracks scored at once with --dataset (4) or --notes (at most 3)")
+    e.add_argument("--jobs", type=int, default=4, help="tracks scored at once (4; at most 3 with --notes)")
     e.add_argument("--write", type=Path, help="write the results Markdown here (e.g. eval/RESULTS.md)")
     e.set_defaults(run=cmd_eval)
 
