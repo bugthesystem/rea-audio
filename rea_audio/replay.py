@@ -122,7 +122,9 @@ def _excess(y, times, offset, seconds, lead, lo, hi, frame):
     off = _average(y, [t + offset for t in times], seconds, lead)
     if on is None or off is None:
         return None, None, None
-    env = np.maximum(_envelope(_band(on, lo, hi), frame) - _envelope(_band(off, lo, hi), frame), 0)
+    power = _band(y, lo, hi) ** 2  # averaged as power: hits a few ms off the grid cancel as waveforms
+    level = lambda at: _envelope(np.sqrt(_average(power, at, seconds, lead)), frame)
+    env = np.maximum(level(times) - level([t + offset for t in times]), 0)
     return env, on, off
 
 
@@ -396,7 +398,7 @@ def hit_spectrum(y, times, offset, seconds, lo, hi):
     if on is None or off is None:
         return None
     power = lambda x: np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2
-    diff = np.maximum(power(on) - power(off), 0)
+    diff = np.maximum(power(on) - power(off), 0.1 * power(on))  # as in drumlab.reference: no false holes
     f = np.fft.rfftfreq(len(on), 1 / A_SR)
     edges = lo * 2 ** (np.arange(0, np.log2(hi / lo) * 3 + 1) / 3)
     bands = np.log10(np.array([diff[(f >= a) & (f < b)].sum() for a, b in zip(edges[:-1], edges[1:])]) + 1e-12)
