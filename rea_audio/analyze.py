@@ -176,7 +176,8 @@ def layer_entries(mel_log, beats):
     """How much new sound comes in at each beat and stays: kicks, basses and pads enter on the first beat of a bar,
     which is the only sign of it when four kicks sound the same."""
     edges = np.append(beats, len(mel_log))
-    level = np.array([mel_log[a:b].mean(axis=0) if b > a else mel_log[min(a, len(mel_log) - 1)] for a, b in zip(edges, edges[1:])])
+    # The peak in each beat, not the mean: a pad that fades in over a beat came in on that beat, not on the next.
+    level = np.array([mel_log[a:b].max(axis=0) if b > a else mel_log[min(a, len(mel_log) - 1)] for a, b in zip(edges, edges[1:])])
     rise = np.zeros(len(level))
     for i in range(2, len(level) - 4):
         before, after = level[max(0, i - 4):i], level[i:i + 4]

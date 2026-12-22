@@ -33,18 +33,18 @@ class EvaluateTest(unittest.TestCase):
             self.assertIn("100.0%", evaluate.dataset_markdown([row], "x"))
             self.assertAlmostEqual(rea_audio.decompose(d / "a.wav")["music"]["tempo"]["bpm"], 124, delta=1)
 
-    def test_techno_bars_start_where_layers_enter(self):
-        """Four identical kicks give no accent, so beat one has to come from the arrangement."""
+    def test_bars_start_where_layers_enter(self):
+        """Four identical kicks give no accent, so beat one has to come from the arrangement, also when its pads fade in (melodic)."""
         right = 0
         with tempfile.TemporaryDirectory() as d:
-            for seed in range(3000, 3016, 4):
+            for style, seed in [("techno", s) for s in range(3000, 3016, 4)] + [("melodic", 10000), ("melodic", 10015)]:
                 path = Path(d) / f"{seed}.wav"
-                evaluate._note_track(path, seed, "techno", 60)
+                evaluate._note_track(path, seed, style, 60)
                 music = rea_audio.decompose(path)["music"]
                 bar = 240 / round(music["tempo"]["bpm"])
                 starts = np.array([b["start"] for b in music["bars"]])
                 right += abs(np.median((starts + bar / 2) % bar - bar / 2)) < bar / 16
-        self.assertGreaterEqual(right, 3)
+        self.assertGreaterEqual(right, 5)
 
 
 if __name__ == "__main__":
