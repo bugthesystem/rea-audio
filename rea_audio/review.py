@@ -20,7 +20,7 @@ INSTRUCTIONS = (
 )
 
 
-def tasks(breakdown, out_dir):
+def tasks(breakdown):
     music, _ = package.effective(breakdown)
     source = breakdown["source"]["path"]
     items = []
@@ -59,7 +59,7 @@ def template(breakdown):
 def prepare(out_dir):
     out = Path(out_dir)
     breakdown = pipeline.load(out)
-    (out / "review_tasks.json").write_text(json.dumps(tasks(breakdown, out), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "review_tasks.json").write_text(json.dumps(tasks(breakdown), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     answers = out / "review_answers.json"
     if not answers.exists():
         answers.write_text(json.dumps(template(breakdown), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

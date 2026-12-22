@@ -111,31 +111,6 @@ def band_eq(signal, gains):
     return np.fft.irfft(spec * 10 ** (curve / 20), len(signal))
 
 
-def compress(signal, threshold_db=-18.0, ratio=4.0, attack=0.002, release=0.08, block=0.001, lookahead=0.003):
-    """Feed-forward compressor: above `threshold_db` (relative to the signal's peak) the level rises only
-    1/`ratio` as fast. The envelope is followed per millisecond block, with the given attack and release,
-    and looks `lookahead` seconds ahead so the gain is already down when a transient arrives."""
-    x = np.atleast_2d(signal)
-    n = int(block * SR)
-    level = np.abs(x).max(axis=0)
-    blocks = len(level) // n + 1
-    peak = np.pad(level, (0, blocks * n - len(level))).reshape(blocks, n).max(axis=1)
-    top = peak.max() or 1.0
-    db = 20 * np.log10(np.maximum(peak / top, 1e-6))
-    a, r = np.exp(-block / attack), np.exp(-block / release)
-    env, out = -120.0, np.empty(blocks)
-    for i, v in enumerate(db):
-        env = v + (env - v) * (a if v > env else r)
-        out[i] = env
-    gain_db = np.minimum(0.0, (threshold_db - out) * (1 - 1 / ratio))
-    ahead = int(round(lookahead / block))
-    if ahead:
-        gain_db = np.minimum(gain_db, np.concatenate([gain_db[ahead:], np.zeros(ahead)]))
-    gain = np.repeat(10 ** (gain_db / 20), n)[:x.shape[1]]
-    y = x * gain
-    return y[0] if np.ndim(signal) == 1 else y
-
-
 def kick(velocity, seed, punch=1.0, length=0.45, tune=48.0, drive=1.0, decay=5.0, click=0.35,
          sweep=45.0, hold=0.06, click_tone=5000.0, click_decay=300.0, eq=None):
     """A 909-style kick: a sine that drops fast from ~200 Hz to `tune`, a held body, a filtered click.

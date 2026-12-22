@@ -12,8 +12,6 @@ import numpy as np
 
 from . import midi
 
-NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-
 
 class Grid:
     """Seconds to quarter notes and back, straight lines between bars."""
@@ -70,10 +68,6 @@ def notes(drums, bass, chords, grid, end):
     return out
 
 
-def chord_name(chord):
-    return NAMES[chord[0]] + ("m" if chord[1] == "min" else "") if chord else "N"
-
-
 def export(out_dir, to=None, separate=False, log=print):
     """Write <package>/project: song.mid, stems, labels and the timeline as CSV. Returns the folder."""
     from . import analyze, media, package, pipeline, replay, transcribe
@@ -111,7 +105,7 @@ def export(out_dir, to=None, separate=False, log=print):
     def labels(name, rows):  # Audacity's label format: start, end, text
         (to / name).write_text("".join(f"{a:.6f}\t{b:.6f}\t{text}\n" for a, b, text in rows), encoding="utf-8")
     labels("sections.txt", [(s["start"], s["end"], f"{s['label']} {s.get('role') or ''}".strip()) for s in sections])
-    labels("chords.txt", [(c["start"], c["end"], chord_name(c["chord"])) for c in chords])
+    labels("chords.txt", [(c["start"], c["end"], package.chord_text(c["chord"])) for c in chords])
     labels("beats.txt", [(b, b, str((i - phase) % grid.meter + 1)) for i, b in enumerate(beats)])
     with open(to / "notes.csv", "w", newline="", encoding="utf-8") as handle:
         table = csv.writer(handle)

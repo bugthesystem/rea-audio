@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .compose import PITCHES
 from .genres import GENRES, ROLES as GENRE_ROLES
 from .media import AnalysisError
 
@@ -66,7 +67,6 @@ def _roles(sections):
     return roles
 
 
-SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 FLAT_KEYS = {("major", k) for k in (5, 10, 3, 8, 1, 6)} | {("minor", k) for k in (2, 7, 0, 5, 10, 3)}
 
@@ -74,7 +74,7 @@ FLAT_KEYS = {("major", k) for k in (5, 10, 3, 8, 1, 6)} | {("minor", k) for k in
 def chord_name(chord, key, mode):
     """A chord spelled the way the key is written (F minor writes Db and Bbm, not C# and A#m)."""
     root, quality = chord
-    names = FLATS if (mode, key) in FLAT_KEYS else SHARPS
+    names = FLATS if (mode, key) in FLAT_KEYS else PITCHES
     return names[root % 12] + ("m" if quality == "min" else "")
 
 

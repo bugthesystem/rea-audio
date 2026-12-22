@@ -8,7 +8,7 @@
   - `docs/`: for people; `docs/audiomd.md` is the package format
   - `eval/RESULTS.md`: the current scores; rebuild with `rea-audio eval --count 30 --write eval/RESULTS.md`
 - Development:
-  - `pip install -e ".[dev]"`, then `python -m unittest discover -s tests`
+  - `pip install -e .`, then `python -m unittest discover -s tests`
   - After changing `analyze.py`, rerun the eval and update `eval/RESULTS.md` in the same change. Never claim a number the eval did not produce.
   - Output must stay free to use: synthesize sounds in code; do not add samples, loops or soundfonts with licences, and do not copy melodies from sources.
 - Never commit keys or tokens (HF_TOKEN and the like come from the environment).
