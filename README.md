@@ -73,7 +73,7 @@ Every breakdown gives you two outputs:
 | Words, speakers, events, stems | Optional: faster-whisper, pyannote, AudioSet, demucs (drums, bass, vocals, other) | adapter |
 | Instruments, vocals, production, provenance | A listening review by an agent or a person (`review` / `apply-review`) | heard |
 
-A three-minute song takes about two seconds to analyse. Nothing is uploaded.
+A three-minute song takes a few seconds to analyse. Nothing is uploaded.
 
 ## Open it in your DAW
 
@@ -109,7 +109,7 @@ rea-audio playlist -n 8 -o out/scratch                # no source: plans from sc
 rea-audio blend out/a out/b out/c --form 3 --tempo-from 2   # one new song: form from one, tempo from another, chords and hat groove from all
 ```
 
-A variation keeps the **skeleton**: form, bar counts, energy curve, chord progression by scale degree, and the key and tempo unless you change them. It writes the **melody, voicings, bass, drums, sounds and mix** from scratch, in one of seven styles: lofi, house, techno, melodic techno, synthwave, ambient or trap. Each comes as a WAV (and an MP3 if you ask), a MIDI file with one track per part for your own instruments, and a `VARIATION.md` that says what was kept and what changed. Loudness is matched to -14 LUFS. Add `--diverge 0…1` to move further from the source: at 0.5 the form is reshaped, at 1 the mode flips too, so the result keeps only the source's energy shape and feel.
+A variation keeps the **skeleton**: form, bar counts, energy curve, chord progression by scale degree, and the key and tempo unless you change them. Techno and melodic techno write their own progressions in that key. It writes the **melody, voicings, bass, drums, sounds and mix** from scratch, in one of seven styles: lofi, house, techno, melodic techno, synthwave, ambient or trap. Each comes as a WAV (and an MP3 if you ask), a MIDI file with one track per part for your own instruments, and a `VARIATION.md` that says what was kept and what changed. Loudness is matched to -14 LUFS. Add `--diverge 0…1` to move further from the source: at 0.5 the form is reshaped, at 1 the mode flips too, so the result keeps only the source's energy shape and feel.
 
 Arrangements develop rather than loop: phrases end in fills, patterns change every 16 bars, filters open across sections, risers and filter builds lead into drops, quiet sections become breakdowns. Techno is written as the genre is: chords held for bars from a small palette, parallel stabs, an acid line, one hook that returns and drifts.
 
@@ -132,9 +132,9 @@ rea-audio generate --style ukgarage                   # dry run, no library need
 
 `learn` turns each track into a reference package: its breakdown, separated stems, a drum kit fitted to its kick, clap and hats, and its master profile. Only measurements are kept; no audio from a reference goes into a new track.
 
-`generate` builds the same plan as `blend` and writes it as the engine's input: for [ElevenLabs Music](https://elevenlabs.io/music) a `music_v2_5` composition plan with one chunk per section (intro, build, drop, groove, breakdown or outro, read from the energy curve), the chords spelled in the key, the tempo and the style; for [ACE-Step](https://github.com/ace-step/ACE-Step) tags and a structure sheet. Styles describe sound only, never artists or songs. It is a dry run that prints the plan and an estimated cost until you add `--send`. What comes back is mastered to the references, analysed again and scored 0-100 on key, tempo, energy curve and mix; with `--takes` the best take is kept. Keys go in a git-ignored `.env` (`ELEVENLABS_API_KEY`, `FAL_KEY`).
+`generate` builds the same plan as `blend` and writes it as the engine's input: for [ElevenLabs Music](https://elevenlabs.io/music) a `music_v2_5` composition plan with one chunk per section (intro, build, drop, groove, breakdown or outro, read from the energy curve), the chords spelled in the key, the tempo and the style; for [ACE-Step](https://github.com/ace-step/ACE-Step) tags and a structure sheet. Styles describe sound only, never artists or songs. It is a dry run that prints the plan and an estimated cost until you add `--send`. What comes back is mastered to the references, analysed again and scored 0-100 on key, tempo, energy curve and mix; with `--takes` the best take is kept. `ELEVENLABS_API_KEY` goes in a git-ignored `.env`.
 
-What we measured: the engine keeps tempo (126 asked, 126 heard), length, section roles and mood, and its mix lands within 1-3 dB of the references per octave after mastering. It does not keep the key: asked for A minor three different ways, it came back in G or G# major each time, confirmed on the raw notes, not only by the key detector. A sketch the engine follows as audio (ACE-Step) is the next step for that.
+What we measured: the engine keeps tempo (126 asked, 126 heard), length, section roles and mood, and its mix lands within 1-3 dB of the references in each third of an octave after mastering. It does not keep the key: asked for A minor three different ways, it came back in G or G# major each time, confirmed on the raw notes, not only by the key detector. A sketch the engine follows as audio (ACE-Step) is the next step for that.
 
 Music an engine makes is under that engine's terms, not rea-audio's: ElevenLabs allows commercial use on paid plans.
 
@@ -149,7 +149,7 @@ rea-audio replay out/song --mp3
 rea-audio replay out/song --stems     # separate drums, bass and other first (pip install 'rea-audio[stems]')
 ```
 
-`replay` plays the track back from its measurements alone, with no audio copied: drum hits and bass notes per 16th, the mid-range notes, levels per bar, the kick's pitch and decay, the hats' length, the tuning, and the bass and lead rebuilt from their measured harmonics. It writes `replay.wav`, `overlay.wav` (the replay over the original) and a 0-100 score per aspect: rhythm (kick, clap, hat), bass notes, harmony, timbre and level, plus how alike the kick, hat, bass and lead sound. If the analysis is right, the replay lands on the original; the lowest score says which measurement is off. With `--stems`, demucs separates the track first: drums, bass and the lead are each measured on their own stem, and the replay is separated the same way and judged stem against stem, so no part is scored on what bleeds into its band. Four techno tracks replay at 65-79 that way (Sierra Veins 79, Bicep 75, Mehmet Akar 74, Kr4nus 66; harmony 90-92, level 87-99, rebuilt bass and lead 80-99; hats 30-67 remain the weakest); an MP3 of an original scores 99.6.
+`replay` plays the track back from its measurements alone, with no audio copied: drum hits and bass notes per 16th, the mid-range notes, levels per bar, the kick's pitch and decay, the hats' length, the tuning, and the bass and lead rebuilt from their measured harmonics. It writes `replay.wav`, `overlay.wav` (the replay over the original) and a 0-100 score per aspect: rhythm (kick, clap, hat), bass notes, harmony, timbre and level, plus how alike the kick, hat, bass and lead sound. If the analysis is right, the replay lands on the original; the lowest score says which measurement is off. With `--stems`, demucs separates the track first: drums, bass and the lead are each measured on their own stem, and the replay is separated the same way and judged stem against stem, so no part is scored on what bleeds into its band. Undertow scores 79.5 that way: level 97.9 and harmony 93.7 are closest, hats at 61.5 furthest. An MP3 of an original scores about 99.
 
 ## Accuracy
 
@@ -157,13 +157,13 @@ Scored by `rea-audio eval` on 30 tracks that rea-audio synthesizes from random p
 
 This measures the analysis on music with known answers. It is not yet a measure on commercial recordings: real songs with vocals are harder, especially section labels. A hand-labelled set is the next step.
 
-Notes are scored separately, by `rea-audio eval --notes`: 18 synthesized tracks, separated with demucs, every hit within 50 ms of a real one. Full table, by style: [eval/NOTES.md](eval/NOTES.md).
+Notes are scored separately, by `rea-audio eval --notes`: 18 synthesized tracks, separated with demucs. A note counts as found when it starts within 50 ms of a real one. Full table, by style: [eval/NOTES.md](eval/NOTES.md).
 
 | Kick | Snare or clap | Hats | Bass, start | Bass, start and pitch |
 |---:|---:|---:|---:|---:|
-| 95.1 | 88.4 | 81.9 | 80.5 | 69.2 |
+| 95.9 | 88.0 | 82.3 | 81.0 | 77.5 |
 
-Those are F1 scores out of 100. Techno is the hardest for bass pitch, at 38.2.
+Those are F1 scores out of 100. Bass pitch in techno is the weak spot: 58.3 here, but 18.2 on a second set of tracks (`--seed 20000`, 74.0 over all styles).
 
 Have labelled recordings? Put a `.bpm`, `.key` or `.beats` file with the same name beside each one and run `rea-audio eval --dataset folder`.
 
@@ -186,7 +186,7 @@ Have labelled recordings? Put a `.bpm`, `.key` or `.beats` file with the same na
 ## Development
 
 ```bash
-pip install -e ".[dev]"
+pip install -e .
 python -m unittest discover -s tests
 rea-audio eval --count 30 --write eval/RESULTS.md   # after any change to the analysis
 rea-audio eval --notes --write eval/NOTES.md        # after any change to the note detection (needs demucs)
