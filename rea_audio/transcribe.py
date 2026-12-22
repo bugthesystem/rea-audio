@@ -11,6 +11,7 @@ SR = analyze.SR
 HOP = 220  # 10 ms
 FPS = SR / HOP
 PARTS = ("kick", "clap", "hat")
+QUIET = 0.03  # a stem that never passes -30 dBFS is what separation left behind, not an instrument
 
 
 def _mel(y, n_fft=1024, bands=56):
@@ -118,9 +119,9 @@ def sharpen(y, times, part, reach=0.012):
 def drums(y, doubt=None):
     """{part: [(seconds, velocity 0-1)]} from a drum stem (or a mix, less cleanly). Pass a dict as `doubt` to get,
     for each part, the share of possible hits too close to the cut-off to call."""
-    spec, freqs = _mel(y)
-    if not spec.max():
+    if np.abs(y).max(initial=0) < QUIET:
         return {p: [] for p in PARTS}
+    spec, freqs = _mel(y)
     h = _activations(np.sqrt(spec / spec.max()), freqs)
     out, kicks = {}, None
     for k, part in enumerate(PARTS):
@@ -176,10 +177,10 @@ def settle(y, start, end, near, tuning):
 
 def bass(y, sensitivity=0.12):
     """[(start, end, midi note, velocity)] from a bass stem: one line, one note at a time."""
+    if np.abs(y).max(initial=0) < QUIET:
+        return []
     n_fft = 4096
     mag = analyze.stft(np.pad(y, n_fft // 2), n_fft, HOP)  # centred, so a pitch starts when the note does
-    if not mag.max():
-        return []
     pitches = LOW - 1 / 3 + np.arange(3 * (HIGH - LOW)) / 3  # a third below, on, and a third above each note
     salience = np.zeros((len(mag), len(pitches)))
     root = np.sqrt(mag)

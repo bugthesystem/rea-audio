@@ -51,9 +51,10 @@ class TranscribeTest(unittest.TestCase):
         self.assertEqual([n for _, _, n, _ in transcribe.bass(y)], line)
 
     def test_silence_has_no_notes(self):
-        y = np.zeros(analyze.SR * 2, np.float32)
-        self.assertEqual(transcribe.bass(y), [])
-        self.assertFalse(any(transcribe.drums(y).values()))
+        leftovers = .01 * place([(t, synth.kick(1, 1)) for t in (.5, 1, 1.5)], 2)  # what separation leaves in an empty stem
+        for y in (np.zeros(analyze.SR * 2, np.float32), leftovers):
+            self.assertEqual(transcribe.bass(y), [])
+            self.assertFalse(any(transcribe.drums(y).values()))
 
 
 if __name__ == "__main__":
