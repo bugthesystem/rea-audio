@@ -50,7 +50,7 @@ def profile(out_dir):
     cached = out / "master.json"
     if cached.exists() and "width" in (kept := json.loads(cached.read_text())):
         return kept
-    source = json.loads((out / "breakdown.json").read_text())["source"]["path"]
+    source = json.loads((out / "breakdown.json").read_text(encoding="utf-8"))["source"]["path"]
     stereo = media.decode(source, synth.SR, 2)
     mono = stereo.mean(axis=0)
     result = {"spectrum": spectrum(mono).round(2).tolist(), "width": width(stereo).round(2).tolist(),

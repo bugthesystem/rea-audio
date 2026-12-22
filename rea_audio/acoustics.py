@@ -1,6 +1,7 @@
 """Optional adapters: models that need extra installs. Each fails soft with an install hint."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,8 @@ class OptionalAnalysisError(AnalysisError):
 
 def run_checked(command):
     try:
-        return subprocess.run(command, capture_output=True, text=True, check=True)
+        return subprocess.run(command, capture_output=True, check=True, encoding="utf-8", errors="replace",
+                              env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     except FileNotFoundError as exc:
         raise OptionalAnalysisError("Required executable was not found") from exc
     except subprocess.CalledProcessError as exc:

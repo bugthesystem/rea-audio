@@ -66,7 +66,7 @@ def _align(y, t, lo, hi):
 def reference(out_dir, max_hits=400):
     """Fingerprints of the kick, clap and hat of an analysed track, from its drums stem, plus where they hit."""
     out = Path(out_dir)
-    breakdown = json.loads((out / "breakdown.json").read_text())
+    breakdown = json.loads((out / "breakdown.json").read_text(encoding="utf-8"))
     beats = (breakdown.get("music") or {}).get("beats") or []
     stems = replay.find_stems(out)
     if "drums" not in stems or len(beats) < 8:
