@@ -300,8 +300,9 @@ def estimate_key(chroma_total, segments):
             corr = np.corrcoef(np.roll(profile, key), chroma_total)[0, 1] if chroma_total.any() else 0
             triads = diatonic(key, mode)
             fit = sum(d for c, d in durations.items() if c in triads) / total
-            tonic = durations.get(triads[0], 0) / total
-            scores.append(((key, mode), 0.5 * corr + fit + 0.6 * tonic + 0.3 * sum(c == triads[0] for c in ends)))
+            # A loop on one root says where home is, not whether it is major or minor.
+            home = sum(d for c, d in durations.items() if c[0] == key) / total
+            scores.append(((key, mode), 0.5 * corr + fit + 0.6 * home + 0.3 * sum(c[0] == key for c in ends)))
     scores.sort(key=lambda s: -s[1])
     (key, mode), best = scores[0]
     confidence = float(np.clip(0.5 + (best - scores[1][1]), 0.3, 0.95))
