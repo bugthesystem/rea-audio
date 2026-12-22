@@ -44,6 +44,12 @@ class TranscribeTest(unittest.TestCase):
         self.assertEqual([n for _, _, n, _ in heard], line)
         self.assertLess(max(abs(s - (0.5 + i * .5)) for i, (s, *_) in enumerate(heard)), 0.05)
 
+    def test_short_notes_over_a_rumble_keep_their_octave(self):
+        line = [44, 44, 56] * 3
+        rumble = .08 * np.sin(2 * np.pi * 48 * np.arange(synth.SR) / synth.SR)
+        y = place([(0.5 + i * .11, synth.bass(n, .09, .9, 1, bright=.3, sub=0)) for i, n in enumerate(line)] + [(0.5, rumble)], 2)
+        self.assertEqual([n for _, _, n, _ in transcribe.bass(y)], line)
+
     def test_silence_has_no_notes(self):
         y = np.zeros(analyze.SR * 2, np.float32)
         self.assertEqual(transcribe.bass(y), [])

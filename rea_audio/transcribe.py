@@ -155,15 +155,14 @@ def unleak(rise, kicks, kick_rise):
 
 LOW, HIGH = 24, 64
 SHORTEST = 6  # frames; a 16th at 180 BPM is 8
-SLIDE = 14  # a pitch still moving this soon after the attack is a slide into the note, not a new one
+SLIDE = 16  # a pitch still moving this soon after the start is a slide into the note, not a new one
 
 
 def settle(y, start, end, near, tuning):
     """The semitone a low note rests on. Frames are too short to tell neighbours apart down there, so the whole
-    second half of the note is measured at once (an 808 glides into its pitch; the first half can mislead)."""
-    a, b = int((start + end) / 2 * SR), int(end * SR)
-    a = max(0, min(a, b - int(0.09 * SR)))
-    x = y[a:b]
+    note is measured at once (the window favours its middle, past an 808's glide). `near` can be a kick's rumble
+    an octave or two below a short note, so the octaves above are tried too."""
+    x = y[int(start * SR):int(end * SR)]
     if len(x) < 512:
         return near
     size = 32768
@@ -171,12 +170,8 @@ def settle(y, start, end, near, tuning):
 
     def strength(note):
         f = 440 * 2 ** ((note + tuning - 69) / 12)
-        return sum(0.8 ** (n - 1) * np.sqrt(mag[int(round(f * n * size / SR))]) for n in range(1, 9))
-    at = lambda note: mag[slice(*(int(440 * 2 ** ((note + tuning + d - 69) / 12) * size / SR) for d in (-.4, .4)))].max()
-    note = max((near, near - 1, near + 1), key=strength)
-    while note + 12 < HIGH and at(note) < 0.15 * at(note + 12):  # nothing sounds an octave below the real note
-        note += 12
-    return note
+        return sum(0.6 ** (n - 1) * np.sqrt(mag[int(round(f * n * size / SR))]) for n in range(1, 9))
+    return max((n for n in (near, near - 1, near + 1, near + 12, near + 24) if n < HIGH), key=strength)
 
 
 def bass(y, sensitivity=0.12):
@@ -194,7 +189,7 @@ def bass(y, sensitivity=0.12):
         i = np.minimum(x.astype(int), root.shape[1] - 2)
         salience += 0.8 ** (n - 1) * (root[:, i] * (1 - (x - i)) + root[:, i + 1] * (x - i))
     tuned = salience.reshape(len(mag), -1, 3)
-    offset = int(tuned.sum(axis=(0, 1)).argmax())  # the track's own tuning, a third of a semitone at a time
+    offset = int(tuned.max(axis=1).sum(axis=0).argmax())  # the track's own tuning, a third of a semitone at a time
     grid = tuned[:, :, offset]
     # A smooth path through the pitches: staying is free, moving costs a little.
     score = grid / (np.quantile(grid.max(axis=1), 0.95) + 1e-9)
@@ -217,7 +212,13 @@ def bass(y, sensitivity=0.12):
     loud = np.quantile(level, 0.95) + 1e-9
     log = np.log1p(20 * level / loud)
     rise = np.concatenate([[0, 0], np.maximum(0, log[2:] - log[:-2])])
-    attacks = set(peaks(rise, sensitivity * np.log1p(20), gap=0.06).tolist())
+
+    def foot(t):
+        """Where the climb to t began: a separated note that starts on a kick can take 50 ms to come through."""
+        while t > 1 and log[t - 1] - log[t - 2] > 0.1:
+            t -= 1
+        return t
+    attacks = {foot(t) for t in peaks(rise, sensitivity * np.log1p(20), gap=0.06)}
     sounding = level > 0.06 * loud
     notes, start = [], None
 
@@ -232,7 +233,7 @@ def bass(y, sensitivity=0.12):
                 close(start, t)
             start = None
         elif start is None:
-            start = t
+            start = foot(t)
         elif t in attacks and t - start >= SHORTEST or line[t] != line[t - 1] and t - start >= SLIDE:
             close(start, t)
             start = t
