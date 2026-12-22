@@ -126,12 +126,20 @@ def stems(path, out_dir, model="htdemucs"):
         pass
     # Demucs reads an MP3 with the encoder's padding still on, which makes every stem about 25 ms late.
     # Give it the audio as rea-audio decodes it, so stems and measurements share one clock.
+    # It also turns down or cuts a stem that peaks above full scale, as drums often do. Give it 12 dB of room, so the
+    # stems add up to the track.
+    def convert(source, target, volume):
+        run_checked(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source), "-map", "0:a:0", "-vn", "-ac", "2",
+                     "-ar", "44100", "-af", f"volume={volume}", "-c:a", "pcm_f32le", str(target)])
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            aligned = Path(tmp) / f"{Path(path).stem}.wav"
-            run_checked(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-map", "0:a:0", "-vn", "-ac", "2",
-                         "-ar", "44100", "-c:a", "pcm_f32le", str(aligned)])
-            run_checked([sys.executable, "-m", "demucs", "-n", model, *device, "-o", str(out_dir), str(aligned)])
+            aligned, made = Path(tmp) / f"{Path(path).stem}.wav", Path(tmp) / "stems"
+            convert(path, aligned, 0.25)
+            run_checked([sys.executable, "-m", "demucs", "-n", model, *device, "--float32", "-o", str(made), str(aligned)])
+            for stem in made.rglob("*.wav"):
+                target = out_dir / stem.relative_to(made)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                convert(stem, target, 4)
     except OptionalAnalysisError as exc:
         if "No module named demucs" in str(exc):
             raise OptionalAnalysisError(f"Install stem support: {sys.executable} -m pip install demucs") from exc
