@@ -63,7 +63,7 @@ GENRES = {
         avoid=["breakdown", "beatless section", "big riser", "chord progression", "festival lead", "shimmering wide highs"],
         sound=["hypnotic techno", "relentless four-on-the-floor kick from start to end", "mono sub rumble", "one-note rolling bassline",
                "dark warehouse", "dry and tight mix", "small percussion changes every bar"],
-        chords=[[(0, m)] * 8, [(0, m)] * 7 + [(8, M)]]),
+        chords=[[(0, m)]] * 2),  # one chord throughout
     "ukgarage": dict(
         tempo=(130, 136), mode="minor", form=CLUB, lufs=-8,
         sound=["uk garage", "shuffled two-step drums", "skippy swung hats", "warm warping bassline",
