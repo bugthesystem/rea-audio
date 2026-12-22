@@ -197,6 +197,15 @@ def refine_tempo(beat_times):
     return 60 / slope
 
 
+def without_overtones(mag):
+    """Take out what each strong tone adds at 5 and 7 times its pitch: a false major third and a false seventh."""
+    near = np.maximum(mag, np.maximum(np.roll(mag, 1, axis=1), np.roll(mag, -1, axis=1)))
+    bins, spill = np.arange(mag.shape[1]), np.zeros_like(mag)
+    for h in (5, 7):
+        spill = np.maximum(spill, near[:, np.round(bins / h).astype(int)] / h)
+    return np.maximum(mag - spill, 0)
+
+
 def chroma_features(y):
     """Tonal chroma and bass chroma per frame (hop 1024), from spectral peaks."""
     n_fft, hop = 8192, 1024
@@ -207,7 +216,7 @@ def chroma_features(y):
     peaks = (mag[:, 1:-1] > mag[:, :-2]) & (mag[:, 1:-1] >= mag[:, 2:])
     peaks = np.pad(peaks, ((0, 0), (1, 1)))
     floor = 0.02 * mag.max(axis=1, keepdims=True)
-    mag = np.where(peaks & (mag > floor), np.sqrt(mag), 0)
+    mag = np.where(peaks & (mag > floor), np.sqrt(without_overtones(mag)), 0)
     with np.errstate(divide="ignore"):
         midi = 69 + 12 * np.log2(np.maximum(freqs, 1e-3) / 440)
     used = band | bass_band
