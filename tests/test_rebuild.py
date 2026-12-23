@@ -147,6 +147,15 @@ class Rebuild(unittest.TestCase):
         real, made = (np.sqrt((z.reshape(2, -1, 441) ** 2).mean((0, 2))) for z in (x, rebuild.melody.play(score, x.shape[1])))
         self.assertGreater(np.corrcoef(real, made)[0, 1], 0.7)
 
+    def test_a_kick_roll_and_a_long_boom_keep_their_lows(self):
+        t = np.arange(synth.SR * 4) / synth.SR
+        fall = lambda t, long: np.sin(2 * np.pi * (50 * t + 4 * (1 - np.exp(-t * 30)))) * np.exp(-t / long) * (t >= 0)
+        roll = sum(fall(np.maximum(t - a, 0), 0.4) * (t >= a) * (t < a + 0.125) for a in np.arange(0, 4, 0.125))
+        for name, x in (("roll", roll), ("boom", fall(t % 2, 0.8))):
+            x = (0.5 * x * np.ones((2, 1))).astype(np.float32)
+            made = rebuild.drums.play(rebuild.drums.measure(x, np.arange(9) / 2), x.shape[1])
+            self.assertLess(((x - made) ** 2).sum(), 0.2 * (x ** 2).sum(), name)
+
     def test_grid_reaches_both_ends(self):
         beats, phase = rebuild.grid([1.2, 1.7, 2.2, 2.7, 3.2], 5.0, phase=1)
         self.assertLessEqual(beats[0], 0)

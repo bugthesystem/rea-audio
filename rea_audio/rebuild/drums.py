@@ -17,7 +17,8 @@ from .common import SR
 HOP = 128
 PRE = 2  # frames a sound begins before its hit
 STEP, LEAD = 48, 10  # a body is looked at every STEP samples and begins LEAD steps before its hit
-RANGES = ((22, 400, 0, 1.0, 28), (110, 400, 250, 0.5, 12), (400, 1200, 800, 0.3, 8))  # from Hz, to Hz, pitch near Hz, at most: beats long, bodies
+# From Hz, to Hz, pitch near Hz, at most: beats long, bodies. The second is for booms that outlast a beat.
+RANGES = ((22, 400, 0, 1.0, 28), (22, 160, 0, 4.0, 12), (110, 400, 250, 0.5, 12), (400, 1200, 800, 0.3, 8))
 SOUNDS = 12  # at most
 _mel = lambda f: 2595 * np.log10(1 + np.asarray(f, float) / 700)
 BANDS = 700 * (10 ** (np.linspace(_mel(250), _mel(16500), 32) / 2595) - 1)  # centres in Hz
@@ -89,11 +90,15 @@ def _turning(x, low, high):
 
 
 def _attacks(z, start):
-    """Where this range is set off anew: at the hits that do so, and where it swells alone, as a soft low note does."""
+    """Where this range is set off anew: at the hits that make it louder or start its fall in pitch over, and where it swells
+    alone, as a soft low note does."""
     total = np.cumsum(np.pad(np.abs(z) ** 2, (2048, 4096)), dtype=float)
     mean = lambda at, a, b: (total[at + 2048 + b] - total[at + 2048 + a]) / (b - a)
     after, before = mean(start, 240, 2160), mean(start, -480, -192)
-    start = start[(after > 2 * before) & (after > 3e-4 * np.percentile(after, 95))]
+    turned = np.cumsum(np.pad(z[1:] * z[:-1].conj(), (2049, 4096)))
+    pitch = lambda a, b: np.angle(turned[start + 2048 + b] - turned[start + 2048 + a])
+    again = (after > before / 2) & (pitch(100, 700) > 1.3 * np.abs(pitch(-700, -100)))  # as in a roll: as loud, but high again
+    start = start[((after > 2 * before) | again) & (after > 3e-4 * np.percentile(after, 95))]
     grid = np.arange(0, len(z), HOP)
     level = mean(grid, -512, 512)
     level = np.log10(level + 1e-3 * np.percentile(level, 95) + TINY)
