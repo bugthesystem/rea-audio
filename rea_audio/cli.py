@@ -187,7 +187,7 @@ def cmd_blend(args):
 
 def cmd_replay(args):
     from . import replay
-    paths, _ = replay.replay(args.out, mp3=args.mp3, stems=args.stems, log=_log)
+    paths, _ = replay.replay(args.out, mp3=args.mp3, log=_log)
     for path in paths:
         print(path)
 
@@ -334,10 +334,9 @@ def parser():
     pl.add_argument("--list", action="store_true", help="only list the playlist")
     pl.set_defaults(run=cmd_play)
 
-    rs = sub.add_parser("replay", help="play the track back from its measurements, alone and over the original, and score how close it is")
+    rs = sub.add_parser("replay", help="rebuild the track from numbers alone and score how close it sounds (needs demucs)")
     rs.add_argument("out", type=Path)
     rs.add_argument("--mp3", action="store_true")
-    rs.add_argument("--stems", action="store_true", help="separate drums, bass and other first (demucs) and measure each part on its own stem")
     rs.set_defaults(run=cmd_replay)
 
     ex = sub.add_parser("export", help="open it in a music program: MIDI lined up with the audio, stems, and labels")

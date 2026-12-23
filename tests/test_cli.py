@@ -123,15 +123,6 @@ class Commands(unittest.TestCase):
             self.assertIn("agent:test", card)
             self.assertIn("Synth test piece.", card)
 
-            self.assertEqual(quiet(main, ["replay", str(out)]), 0)
-            duration = json.loads((out / "breakdown.json").read_text())["source"]["duration"]
-            for name in ("replay.wav", "overlay.wav"):
-                with wave.open(str(out / name)) as w:
-                    self.assertAlmostEqual(w.getnframes() / w.getframerate(), duration, delta=0.1)
-            scored = json.loads((out / "replay.json").read_text())["score"]
-            self.assertGreater(scored["harmony"], 60)
-            self.assertGreater(scored["overall"], 40)
-
             self.assertEqual(quiet(main, ["vary", str(out), "--style", "house", "-n", "1"]), 0)
             made = list((out / "variations").glob("*/variation.json"))
             self.assertEqual(len(made), 1)

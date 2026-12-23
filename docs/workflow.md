@@ -55,10 +55,10 @@ Import `out/song/project/song.mid` with its tempo map, then drop the stems at th
 
 ## 6. Check the analysis yourself
 
-On your track, by replaying it from the measurements and scoring the fit:
+On your track, by building it again from the measurements (needs demucs):
 
 ```bash
-rea-audio replay out/song --mp3      # listen to overlay.mp3; replay.json has the scores
+rea-audio replay out/song --mp3      # listen to turns.mp3; replay.json has the scores
 ```
 
 On synthesized tracks with known answers:

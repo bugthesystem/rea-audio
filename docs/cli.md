@@ -12,7 +12,7 @@
 | `rea-audio learn <playlist, link, name or text file> [--limit 20]` | Turn each track into a reference package: breakdown, stems, fitted drum kit, master profile (needs yt-dlp and demucs) |
 | `rea-audio generate [<out>...] [--library] [--style S] [--engine elevenlabs\|acestep] [--key K] [--tempo N] [--takes N] [--seed N] [--send]` | Plan a track for a music engine and print its cost. Nothing is sent or charged without `--send` |
 | `rea-audio play [folder] [--list]` | Play every generated track, best score first |
-| `rea-audio replay <out> [--mp3]` | Play the track back from its measurements: drum hits, bass and mid notes per 16th, levels per bar, a match EQ. Writes `replay.wav`, `overlay.wav` (over the original) and `replay.json` with a 0-100 closeness score per aspect (kick, clap, hat, bass, harmony, timbre, level); the lowest score says which measurement to improve. `--stems` separates drums, bass and other first (demucs) and measures and judges each part on its own stem |
+| `rea-audio replay <out> [--mp3]` | Build the track again from numbers alone (needs demucs). Writes `replay.wav`, `turns.wav` (original and rebuild take turns every four bars) and `replay.json`: the score of each layer, and how close it sounds from 0 to 100 beside noise of the same level and colour |
 | `rea-audio export <out> [-o folder] [--stems]` | Write a `project/` folder for a DAW: MIDI on the track's own tempo map, stems, Audacity labels, `notes.csv`, `project.json` |
 | `rea-audio compare <out> <out>...` | Two or more tracks side by side: drive, movement, bass, width, tone, loudness |
 | `rea-audio eval [--count 30] [--seed 2026] [--write eval/RESULTS.md]` | Score the analysis on synthesized tracks with known answers |

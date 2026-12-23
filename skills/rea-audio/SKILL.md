@@ -42,11 +42,10 @@ Pass on any "check by ear" line that `export` prints. Notes are inferred: say so
 ## 2. Check the analysis by replaying it
 
 ```bash
-rea-audio replay out/<name> --mp3    # replay.wav, overlay.wav (over the original), replay.json with scores
-rea-audio replay out/<name> --stems  # measure and judge each part on its own demucs stem (more accurate)
+rea-audio replay out/<name> --mp3    # needs demucs: replay.wav, turns.wav (original and rebuild every four bars), replay.json with scores
 ```
 
-The track is played back from its measurements alone (drum hits and bass notes per 16th, mid-range notes, levels per bar, the kit's pitch and decay, the tuning, the bass and lead rebuilt from their measured harmonics) and scored 0-100 per aspect: kick, clap, hat, bass, harmony, timbre, level, and the sound of the kick, hat, bass and lead. An MP3 of the original scores about 99. Report the scores; the lowest one says which measurement to doubt. If you can listen, `overlay.wav` shows where the beat grid or the chords drift.
+The track is built again from numbers alone. `replay.json` holds closeness from 0 to 100 for the whole and for drums, bass, voice and melody, each beside the score of plain noise with the same level and colour. Report both; the layer closest to its noise score is the one to doubt.
 
 ## 3. Review by listening (if you can hear audio)
 

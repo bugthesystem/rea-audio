@@ -631,9 +631,7 @@ def render(notes, tempo, style_name, seed=0, total_beats=None, drum_bus=None):
         key = (part, n["note"], round(seconds, 3),
                tuple(sorted((k, tuple(v) if isinstance(v, list) else v) for k, v in params.items())), variant)
         if key not in cache:
-            if "harmonics" in params:  # a voice rebuilt from measurements plays in this part's place
-                sound = synth.timbre(n["note"], seconds, 1.0, seed + n["note"], **params)
-            elif part == "riser":
+            if part == "riser":
                 sound = synth.riser(seconds, seed + 5)
             elif part == "open_hat":
                 sound = synth.hat(1.0, seed + 7 + 101 * variant, open_=True, **params)

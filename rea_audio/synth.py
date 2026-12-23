@@ -4,28 +4,13 @@ No samples or soundfonts are used, so everything rendered here is free of
 third-party sample licences. Every voice returns a mono float32 array at SR.
 """
 
-import contextlib
 import numpy as np
 
 SR = 44100
 
 
-A4 = 440.0  # concert pitch; tuned() moves it to match a track that is not at 440
-
-
 def midi_hz(note):
-    return A4 * 2.0 ** ((note - 69) / 12.0)
-
-
-@contextlib.contextmanager
-def tuned(semitones):
-    """Render everything inside at a tuning offset (e.g. -0.09 for a track 9 cents flat)."""
-    global A4
-    saved, A4 = A4, 440.0 * 2.0 ** (semitones / 12.0)
-    try:
-        yield
-    finally:
-        A4 = saved
+    return 440.0 * 2.0 ** ((note - 69) / 12.0)
 
 
 def _time(seconds):
@@ -360,25 +345,10 @@ def rising_highpass(signal, start, end, top=900.0, n=2048):
     return result
 
 
-def timbre(note, seconds, velocity, seed, harmonics=(1.0,), attack=0.005, sustain=0.6, decay=6.0):
-    """A voice rebuilt from measurements: harmonic k+1 at amplitude harmonics[k], an attack, then a
-    fall toward `sustain` at `decay` per second, and a short release."""
-    f = midi_hz(note)
-    t = _time(seconds + 0.08)
-    phases = np.random.default_rng(seed).uniform(0, 2 * np.pi, len(harmonics))
-    out = np.zeros_like(t)
-    for k, (amp, ph) in enumerate(zip(harmonics, phases)):
-        if amp > 0.003 and f * (k + 1) < SR / 2 - 500:
-            out += amp * np.sin(2 * np.pi * f * (k + 1) * t + ph)
-    env = np.minimum(t / max(attack, 1e-4), 1.0) * (sustain + (1 - sustain) * np.exp(-np.maximum(t - attack, 0) * decay))
-    env *= np.clip((seconds + 0.08 - t) / 0.06, 0, 1)
-    return (out / (np.abs(out).max() + 1e-9)) * env * velocity
-
-
 VOICES = {
     "kick": kick, "snare": snare, "clap": clap, "hat": hat,
     "bass": bass, "sub808": sub808, "pad": pad, "keys": keys,
-    "pluck": pluck, "lead": lead, "bell": bell, "stab": stab, "acid": acid, "timbre": timbre, "choir": choir,
+    "pluck": pluck, "lead": lead, "bell": bell, "stab": stab, "acid": acid, "choir": choir,
 }
 DRUMS = {"kick", "snare", "clap", "hat", "open_hat", "crash", "boom"}
 VOICES["crash"] = crash

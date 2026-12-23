@@ -145,11 +145,16 @@ The built-in synth's kick, clap and hats are fitted to each reference: the refer
 ## Check it by ear
 
 ```bash
-rea-audio replay out/song --mp3
-rea-audio replay out/song --stems     # separate drums, bass and other first (pip install 'rea-audio[stems]')
+rea-audio replay out/song --mp3     # needs demucs: pip install 'rea-audio[stems]'
 ```
 
-`replay` plays the track back from its measurements alone, with no audio copied: drum hits and bass notes per 16th, the mid-range notes, levels per bar, the kick's pitch and decay, the hats' length, the tuning, and the bass and lead rebuilt from their measured harmonics. It writes `replay.wav`, `overlay.wav` (the replay over the original) and a 0-100 score per aspect: rhythm (kick, clap, hat), bass notes, harmony, timbre and level, plus how alike the kick, hat, bass and lead sound. If the analysis is right, the replay lands on the original; the lowest score says which measurement is off. With `--stems`, demucs separates the track first: drums, bass and the lead are each measured on their own stem, and the replay is separated the same way and judged stem against stem, so no part is scored on what bleeds into its band. Undertow scores 79.5 that way: level 97.9 and harmony 93.7 are closest, hats at 61.5 furthest. An MP3 of an original scores about 99.
+`replay` builds the track again from numbers alone, with no audio copied. Demucs separates the drums, the bass and the voice; the melody is the rest of the track. Each layer is then written down as a score: its sounds, every hit and note, and how their levels move. A small synth plays that score back. You get:
+
+- `replay.wav`: the rebuild
+- `turns.wav`: the original and the rebuild taking turns every four bars
+- `replay.json`: the scores, and how close they sound
+
+Closeness runs from 0 (no better than silence) to 100 (identical); a 128 kb/s MP3 gets about 97. Dense music makes even noise score well, so every result comes with one for noise that has the original's level and colour in every bar. Undertow scores 89.4, its noise 69.4. On 32-bar excerpts of eight club tracks the rebuild scores 85.9 to 92.1 and noise 17.7 to 80.2; four of the eight were kept for checking. Zipped, the numbers of Undertow take 150 kB a minute, about a sixth of a 128 kb/s MP3; more than half of that is the melody, mostly single tones with a level and a phase per 16th. Weak spots: a soft hiss between the notes, and sudden stops that fade out.
 
 ## Accuracy
 
@@ -172,7 +177,7 @@ Have labelled recordings? Put a `.bpm`, `.key` or `.beats` file with the same na
 1. **Measure:** decode with FFmpeg, then loudness, levels, silence, stereo and spectrum.
 2. **Infer:** onsets → tempo and beats → chord timeline → key → bars → sections, labels and energy.
 3. **Listen:** `review` writes per-section tasks with play commands; `apply-review` merges what was heard, and corrections win over the tool.
-4. **Verify:** `replay` plays the measurements back over the original and scores the fit.
+4. **Verify:** `replay` builds the track again from the measurements and scores how close it sounds.
 5. **Make:** `vary`, `playlist` and `blend` turn the skeleton into new arrangements, render them with the built-in synth, and match loudness.
 
 ## Docs
