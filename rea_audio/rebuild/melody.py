@@ -254,12 +254,13 @@ def _curves(x):
 
 
 def _find_strikes(x):
-    """Where a band jumps by 4 dB in 15 ms: the times (s), how far every band falls back from there (dB), how fast (s)."""
+    """Where three bands jump by 4 dB in 15 ms, for a held note that shimmers moves only one or two. Returns the
+    times (s), how far every band falls back from there (dB), and how fast (s)."""
     p = _curves(x)
     rise = p - np.min([np.pad(p, ((k, 0), (0, 0)), mode="edge")[:-k] for k in range(2, 6)], 0)
     jump = np.maximum(rise - 3, 0) @ STRUCK
     top = np.lib.stride_tricks.sliding_window_view(np.pad(jump, 3), 7).max(1)
-    first = np.flatnonzero((jump == top) & ((rise * STRUCK).max(1) > 4))
+    first = np.flatnonzero((jump == top) & (np.sort(rise * STRUCK, 1)[:, -3] > 4))
     since = np.arange(len(p)) - np.repeat(np.r_[0, first], np.diff(np.r_[0, first, len(p)]))
 
     def mean(v):

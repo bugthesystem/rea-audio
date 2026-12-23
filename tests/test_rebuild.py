@@ -156,6 +156,15 @@ class Rebuild(unittest.TestCase):
             made = rebuild.drums.play(rebuild.drums.measure(x, np.arange(9) / 2), x.shape[1])
             self.assertLess(((x - made) ** 2).sum(), 0.2 * (x ** 2).sum(), name)
 
+    def test_strikes_are_hits_not_shimmer(self):
+        t, r = np.arange(synth.SR * 4) / synth.SR, np.random.default_rng(0)
+        noise = r.normal(0, 0.01, (2, len(t)))
+        shimmer = 0.1 * (np.sin(2 * np.pi * 1500 * t) + np.sin(2 * np.pi * 1511 * t))
+        clicks = 0.2 * r.normal(0, 1, (2, len(t))) * np.exp(-(t % 0.25) * 88) * (t > 0.25)
+        count = lambda x: len(rebuild.melody._find_strikes(x.astype(np.float32))[0])
+        self.assertLess(count(noise + shimmer), 15)
+        self.assertAlmostEqual(count(noise + clicks), 15, delta=3)
+
     def test_grid_reaches_both_ends(self):
         beats, phase = rebuild.grid([1.2, 1.7, 2.2, 2.7, 3.2], 5.0, phase=1)
         self.assertLessEqual(beats[0], 0)
