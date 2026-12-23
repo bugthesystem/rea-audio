@@ -154,7 +154,7 @@ rea-audio replay out/song --mp3     # needs demucs: pip install 'rea-audio[stems
 - `turns.wav`: the original and the rebuild taking turns every four bars
 - `replay.json`: the scores, and how close they sound
 
-Closeness runs from 0 (no better than silence) to 100 (identical); a 128 kb/s MP3 gets about 97. Dense music makes even noise score well, so every result comes with one for noise that has the original's level and colour in every bar. Undertow scores 89.4, its noise 69.4. On 32-bar excerpts of eight club tracks the rebuild scores 85.9 to 92.1 and noise 17.7 to 80.2; four of the eight were kept for checking. Zipped, the numbers of Undertow take 150 kB a minute, about a sixth of a 128 kb/s MP3; more than half of that is the melody, mostly single tones with a level and a phase per 16th. Weak spots: a soft hiss between the notes, and sudden stops that fade out.
+Closeness runs from 0 (no better than silence) to 100 (identical); a 128 kb/s MP3 gets about 97. Dense music makes even noise score well, so every result comes with one for noise that has the original's level and colour in every bar. Undertow scores 89.5, its noise 69.4. On 32-bar excerpts of eight club tracks the rebuild scores 86.6 to 92.1 and noise 17.7 to 80.2; four of the eight were kept for checking. Zipped, the numbers of Undertow take 155 kB a minute, about a sixth of a 128 kb/s MP3; more than half of that is the melody, mostly single tones with a level and a phase per 16th. Weak spots: a soft hiss between the notes, and sudden stops that fade out.
 
 ## Accuracy
 
