@@ -193,25 +193,22 @@ Or tell Claude Code, Codex or any agent that runs commands:
 <b>Install https://github.com/bugthesystem/rea-audio,
 then break down this track.</b></pre><button class="copy" type="button">Copy command</button></div></li>
     <li style="--c:#d9674a"><button class="step" type="button" aria-expanded="true" aria-controls="t1"><span><b>Break it down</b><span>Measures every layer and writes it up for you and your agent.</span></span></button><div class="term" id="t1"><pre class="cmd">rea-audio decompose undertow.mp3 -o out/undertow --stems</pre><pre class="out" tabindex="0">Tempo: <b>130.0 BPM</b> (alt 64.6)
-Key~: <b>D minor</b> (0.62)
-  S1 00:00.5 A verse  <b>16 bars</b> e=0.53  G G G F#m …
-  S2 00:29.6 B bridge <b>16 bars</b> e=0.86  G#m G#m C#m G# …
+Key~: <b>D minor</b> (0.95)
+  S1 00:00.5 A verse  <b>16 bars</b> e=0.53  Gm Gm Gm Gm …
+  S2 00:29.6 B bridge <b>16 bars</b> e=0.86  G#m G#m C#m G#m …
   S3 00:59.1 C bridge <b>39 bars</b> e=0.85  Dm Dm Dm Dm …
 Loudness: <b>-10.9 LUFS</b>, range 6.5, true peak -0.5
-? Key D minor is uncertain (0.62); D major is close.
-
 Wrote <b>out/undertow/AUDIO.md</b></pre><button class="copy" type="button">Copy command</button></div></li>
-    <li style="--c:#3f8f7c"><button class="step" type="button" aria-expanded="false" aria-controls="t2"><span><b>Check it by ear</b><span>Rebuilds the track from its measurements and scores each layer out of 100.</span></span></button><div class="term" id="t2" hidden><pre class="cmd">rea-audio replay out/undertow --stems --mp3</pre><pre class="out" tabindex="0">kick    <b>79.0</b>
-clap    <b>75.5</b>
-hat     <b>61.5</b>
-bass    <b>69.8</b>
-harmony <b>93.7</b>
-timbre  <b>79.2</b>
-level   <b>97.9</b>
-overall <b>79.5</b>
+    <li style="--c:#3f8f7c"><button class="step" type="button" aria-expanded="false" aria-controls="t2"><span><b>Check it by ear</b><span>Rebuilds the track from numbers alone and scores each layer against the original.</span></span></button><div class="term" id="t2" hidden><pre class="cmd">rea-audio replay out/undertow --mp3</pre><pre class="out" tabindex="0">closeness, 0-100 (noise in brackets)
+
+overall <b>89.4</b> (69.4)
+drums   <b>80.5</b> (0.0)
+bass    <b>79.3</b> (0.0)
+voice   <b>85.7</b> (74.7)
+melody  <b>81.2</b> (62.6)
 
 out/undertow/replay.mp3
-out/undertow/overlay.mp3</pre><button class="copy" type="button">Copy command</button></div></li>
+out/undertow/turns.mp3</pre><button class="copy" type="button">Copy command</button></div></li>
     <li style="--c:#7d86c9"><button class="step" type="button" aria-expanded="false" aria-controls="t5"><span><b>Open it in your DAW</b><span>MIDI on the track's own tempo map, stems, and labels for sections, chords and beats.</span></span></button><div class="term" id="t5" hidden><pre class="cmd">rea-audio export out/undertow --stems</pre><pre class="out" tabindex="0">notes: kick <b>692</b>, clap <b>1257</b>, hat <b>2030</b>, bass <b>1140</b>, chords <b>183</b>
 check by ear: <b>clap</b>. Many hits are close calls, often
 because the track has other percussion there
