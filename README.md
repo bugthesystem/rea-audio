@@ -166,9 +166,9 @@ Notes are scored separately, by `rea-audio eval --notes`: 18 synthesized tracks,
 
 | Kick | Snare or clap | Hats | Bass, start | Bass, start and pitch |
 |---:|---:|---:|---:|---:|
-| 95.9 | 88.0 | 82.3 | 81.0 | 77.5 |
+| 95.3 | 88.7 | 82.5 | 82.5 | 78.8 |
 
-Those are F1 scores out of 100. Bass pitch in techno is the weak spot: 58.3 here, but 18.2 on a second set of tracks (`--seed 20000`, 74.0 over all styles).
+Those are F1 scores out of 100. Bass pitch in techno is the weak spot: 58.4 here, but 21.3 on a second set of tracks (`--seed 20000`, 75.0 over all styles).
 
 Have labelled recordings? Put a `.bpm`, `.key` or `.beats` file with the same name beside each one and run `rea-audio eval --dataset folder`.
 
