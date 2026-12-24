@@ -156,6 +156,16 @@ rea-audio replay out/song --mp3     # needs demucs: pip install 'rea-audio[stems
 
 Closeness runs from 0 (no better than silence) to 100 (identical); a 128 kb/s MP3 gets about 97. Dense music makes even noise score well, so every result comes with one for noise that has the original's level and colour in every bar. Undertow scores 89.5, its noise 69.4. On 32-bar excerpts of eight club tracks the rebuild scores 86.6 to 92.1 and noise 17.7 to 80.2; four of the eight were kept for checking. Zipped, the numbers of Undertow take 155 kB a minute, about a sixth of a 128 kb/s MP3; more than half of that is the melody, mostly single tones with a level and a phase per 16th. Weak spots: a soft hiss between the notes, and sudden stops that fade out.
 
+## Remix it from its numbers
+
+```bash
+rea-audio remix out/song --tempo 118 --key -3 --kick broken     # slower, three semitones down, a broken beat
+rea-audio remix out/song --drums out/other                      # its music over another track's drums
+rea-audio remix out/song --key "B minor" --without voice --mp3
+```
+
+A replay is only numbers, so a remix changes them and plays them again: nothing is stretched or cut up. `--kick` takes `four`, `broken`, `half` or your own 16ths, such as `x...x..x..x.x...`; the kick plays where the track had one, so breaks stay breaks. `--drums` borrows the full phrases of the other track and rests where yours rests. The first remix of a track runs `replay`, which takes some minutes. It sounds as close as the replay does, so expect the same weak spots. A remix of someone else's song needs their permission before you publish it.
+
 ## Accuracy
 
 Scored by `rea-audio eval` on 30 tracks that rea-audio synthesizes from random plans, so the answers are exact. Each track is also scored as a 128 kb/s MP3 and with noise added. Full table: [eval/RESULTS.md](eval/RESULTS.md).

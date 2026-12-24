@@ -47,6 +47,12 @@ rea-audio replay out/<name> --mp3    # needs demucs: replay.wav, turns.wav (orig
 
 The track is built again from numbers alone. `replay.json` holds closeness from 0 to 100 for the whole and for drums, bass, voice and melody, each beside the score of plain noise with the same level and colour. Report both; the layer closest to its noise score is the one to doubt.
 
+To change the track itself, remix it from the same numbers:
+
+```bash
+rea-audio remix out/<name> --tempo 118 --key -3 --kick broken    # also --drums out/<other>, --without voice; writes remix.wav
+```
+
 ## 3. Review by listening (if you can hear audio)
 
 ```bash

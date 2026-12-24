@@ -183,7 +183,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-betw
 
 <section class="band" id="use"><div class="wrap">
   <h2>From one track to the next</h2>
-  <p class="lead">Six commands and what they found in Undertow, shortened to fit. The last plan draws on a library of other tracks.</p>
+  <p class="lead">Seven steps and what they found in Undertow, shortened to fit. The last plan draws on a library of other tracks.</p>
   <ol class="steps" id="steps">
     <li style="--c:#c98a2e"><button class="step" type="button" aria-expanded="false" aria-controls="t0"><span><b>Install</b><span>Adds the command and the skill for your AI agent.</span></span></button><div class="term" id="t0" hidden><pre class="cmd">git clone https://github.com/bugthesystem/rea-audio
 cd rea-audio && bash scripts/install_skill.sh</pre><pre class="out" tabindex="0">You need <b>FFmpeg</b> and <b>Python 3.10</b> or newer.
@@ -209,6 +209,11 @@ melody  <b>81.2</b> (62.6)
 
 out/undertow/replay.mp3
 out/undertow/turns.mp3</pre><button class="copy" type="button">Copy command</button></div></li>
+    <li style="--c:#a56fb0"><button class="step" type="button" aria-expanded="false" aria-controls="t6"><span><b>Remix it</b><span>Changes the numbers and plays them again: tempo, key, kick, or another track's drums.</span></span></button><div class="term" id="t6" hidden><pre class="cmd">rea-audio remix out/undertow --tempo 118 --key -3 --kick broken</pre><pre class="out" tabindex="0"><b>118 BPM</b>, <b>-3 semitones</b>
+out/undertow/remix.wav
+
+Decomposed again, the remix reads
+<b>118.1 BPM</b>, <b>B minor</b>. Undertow is in D minor.</pre><button class="copy" type="button">Copy command</button></div></li>
     <li style="--c:#7d86c9"><button class="step" type="button" aria-expanded="false" aria-controls="t5"><span><b>Open it in your DAW</b><span>MIDI on the track's own tempo map, stems, and labels for sections, chords and beats.</span></span></button><div class="term" id="t5" hidden><pre class="cmd">rea-audio export out/undertow --stems</pre><pre class="out" tabindex="0">notes: kick <b>692</b>, clap <b>1257</b>, hat <b>2030</b>, bass <b>1140</b>, chords <b>183</b>
 check by ear: <b>clap</b>. Many hits are close calls, often
 because the track has other percussion there
