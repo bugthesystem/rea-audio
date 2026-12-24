@@ -139,6 +139,12 @@ def score(track, layers, played, made, beats):
             {k: ear.closeness(a, ear.noise(a, beats), floor) for k, (a, _) in pairs.items()})
 
 
+def round_off(x):
+    """The layers add up past full scale: round the peaks off, as mastering did."""
+    over = np.maximum(np.abs(x) - 0.8, 0)
+    return np.where(over > 0, np.sign(x) * (0.8 + 0.19 * np.tanh(over / 0.19)), x).astype(np.float32)
+
+
 def replay(out_dir, mp3=False, log=print):
     """Rebuild a decomposed track from numbers. Writes replay.wav, turns.wav (original and rebuild take turns every
     four bars) and replay.json (the numbers and the scores)."""
@@ -152,9 +158,7 @@ def replay(out_dir, mp3=False, log=print):
     track = media.decode(breakdown["source"]["path"], synth.SR, 2)
     layers = layers_of(out, track)
     measured, played, layers["melody"] = rebuild.rebuild(track, layers, beats, phase)
-    made = sum(played.values())
-    over = np.maximum(np.abs(made) - 0.8, 0)  # the layers add up past full scale: round the peaks off, as mastering did
-    made = np.where(over > 0, np.sign(made) * (0.8 + 0.19 * np.tanh(over / 0.19)), made).astype(np.float32)
+    made = round_off(sum(played.values()))
     whole, first = rebuild.grid(beats, track.shape[1] / synth.SR, phase)
     scores, noise = score(track, layers, played, made, whole[first:])
     (out / "replay.json").write_text(json.dumps({"score": scores, "noise": noise, "measured": measured}))

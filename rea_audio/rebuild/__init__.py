@@ -71,11 +71,10 @@ def measure(track, layers, beats):
     return {**score, "tone": _tone(track, mix).tolist()}, rest
 
 
-def play(score, n):
-    """The layers of a block from its score alone. Their sum is the track."""
+def play(score, n, names=tuple(LAYERS)):
+    """The layers of a block from its score alone. The sum of all is the track."""
     gain = 10 ** (np.interp(_thirds(n), np.arange(len(THIRDS)), score["tone"]) / 20)
-    return {name: np.fft.irfft(np.fft.rfft(layer.play(score[name], n)) * gain, n).astype(np.float32)
-            for name, layer in LAYERS.items()}
+    return {name: np.fft.irfft(np.fft.rfft(LAYERS[name].play(score[name], n)) * gain, n).astype(np.float32) for name in names}
 
 
 def _block(job):

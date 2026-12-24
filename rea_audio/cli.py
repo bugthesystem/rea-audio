@@ -192,6 +192,17 @@ def cmd_replay(args):
         print(path)
 
 
+def cmd_remix(args):
+    from . import remix
+    if not (args.tempo or args.key or args.kick or args.without or args.drums):
+        raise AnalysisError("say what to change: --tempo, --key, --kick, --drums or --without")
+    files, tempo, shift = remix.remix(args.out, args.tempo, args.key, args.kick, args.without, args.drums, args.output,
+                                      args.mp3, log=_log)
+    _log(f"{tempo:g} BPM, {shift:+g} semitones")
+    for path in files:
+        print(path)
+
+
 def cmd_export(args):
     from . import export
     folder = export.export(args.out, to=args.output, separate=args.stems, log=_log)
@@ -338,6 +349,17 @@ def parser():
     rs.add_argument("out", type=Path)
     rs.add_argument("--mp3", action="store_true")
     rs.set_defaults(run=cmd_replay)
+
+    rx = sub.add_parser("remix", help="change a track's tempo, key, kick or layers and play it again from its numbers (needs demucs)")
+    rx.add_argument("out", type=Path)
+    rx.add_argument("--tempo", type=float, help="BPM (default: the track's own, made even)")
+    rx.add_argument("--key", help='semitones up or down, such as -3, or a key such as "A minor"')
+    rx.add_argument("--kick", help="four, broken, half, or your own 16ths from the downbeat, such as x...x..x..x.x...")
+    rx.add_argument("--drums", type=Path, help="play the drums of this other package instead")
+    rx.add_argument("--without", nargs="+", default=[], choices=("drums", "bass", "voice", "melody"), help="layers to leave out")
+    rx.add_argument("-o", "--output", type=Path, help="the file to write (default <out>/remix.wav)")
+    rx.add_argument("--mp3", action="store_true")
+    rx.set_defaults(run=cmd_remix)
 
     ex = sub.add_parser("export", help="open it in a music program: MIDI lined up with the audio, stems, and labels")
     ex.add_argument("out", type=Path)
