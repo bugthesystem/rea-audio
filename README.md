@@ -156,6 +156,16 @@ rea-audio replay out/song --mp3     # needs demucs: pip install 'rea-audio[stems
 
 Closeness runs from 0 (no better than silence) to 100 (identical); a 128 kb/s MP3 gets about 97. Dense music makes even noise score well, so every result comes with one for noise that has the original's level and colour in every bar. Undertow scores 89.5, its noise 69.4. On 32-bar excerpts of eight club tracks the rebuild scores 86.6 to 92.1 and noise 17.7 to 80.2; four of the eight were kept for checking. Zipped, the numbers of Undertow take 155 kB a minute, about a sixth of a 128 kb/s MP3; more than half of that is the melody, mostly single tones with a level and a phase per 16th. Weak spots: a soft hiss between the notes, and sudden stops that fade out.
 
+## Revise it with ElevenLabs
+
+```bash
+rea-audio revise track.mp3 --redo 2:00-2:40 --styles "bigger drop, brighter lead"   # redo one passage, keep the rest
+rea-audio revise track.mp3 --styles "darker, rolling bass" --strength high           # a new take in the track's sound
+rea-audio revise track.mp3 --stems                                                  # split it into stems
+```
+
+With your own `ELEVENLABS_API_KEY`, a finished track is uploaded and revised: one passage made again in its sound, a new take guided by it, or stems. Every request is printed with an estimated cost first; nothing is sent without `--send`. Upload only audio you have the rights to.
+
 ## Remix it from its numbers
 
 ```bash

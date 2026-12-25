@@ -62,6 +62,48 @@ def cmd_playlist(args):
     print(f"\nWrote {out}/playlist.m3u and {out}/PLAYLIST.md" + (f" and {out}/mix.wav" if args.mix else ""))
 
 
+def cmd_revise(args):
+    from . import engines, master, media, revise, synth
+    engines.load_env()
+    audio, out = Path(args.audio), Path(args.output or Path("out") / "revise" / Path(args.audio).stem)
+    total = revise.length_ms(audio)
+    styles = [s.strip() for s in (args.styles or "").split(",") if s.strip()]
+    if args.stems:
+        plan, made = "stems", 0
+    elif args.redo:
+        a, _, b = args.redo.partition("-")
+        start, end = int(revise.seconds(a) * 1000), int(revise.seconds(b) * 1000)
+        plan, made = revise.redo_plan("<song id after upload>", total, start, end, styles or ["same sound"], args.text), total
+    elif styles:
+        plan, made = revise.take_plan("<song id after upload>", total, styles, args.strength), total
+    else:
+        raise AnalysisError("say what to do: --redo 1:30-2:10, --styles for a new take, or --stems")
+    price = revise.cost(0 if args.stems else total / 60000, (total if args.stems else made) / 60000)
+    print(f"{audio.name}: {total / 1000:.0f} s · {'stems' if args.stems else 'upload, then ' + ('redo' if args.redo else 'new take')}")
+    if plan != "stems":
+        print(json.dumps(plan, indent=1))
+    print(f"estimated cost: about ${price['usd_estimate']:.2f} ({price['minutes']} min billed at $0.60/min; on a plan, credits)")
+    if not args.send:
+        print("dry run: nothing sent. Add --send to do it (needs ELEVENLABS_API_KEY; upload only audio you own).")
+        return
+    out.mkdir(parents=True, exist_ok=True)
+    if args.stems:
+        for path in revise.stems(audio, out / "stems"):
+            print(path)
+        return
+    song_id, _ = revise.upload(audio)
+    text = json.dumps(plan).replace("<song id after upload>", song_id)
+    (out / "request.json").write_text(text + "\n", encoding="utf-8")
+    revise.send(json.loads(text), out / "engine.mp3")
+    result = out / f"{audio.stem}-revised.wav"
+    goal = master.target([master.profile(p) for p in args.references]) if args.references else None
+    stereo = media.decode(out / "engine.mp3", synth.SR, 2)
+    if goal:
+        stereo, _ = master.apply(stereo, goal)
+    synth.write_wav(result, stereo)
+    print(result)
+
+
 def cmd_generate(args):
     from . import engines, genres, master, vary
     engines.load_env()
@@ -336,6 +378,19 @@ def parser():
     ge.add_argument("--diverge", type=float, default=0.5, metavar="0-1")
     ge.add_argument("--send", action="store_true", help="really send to the engine (costs money); default is a dry run")
     ge.set_defaults(run=cmd_generate)
+    rv = sub.add_parser("revise", help="revise a finished track with ElevenLabs: redo a passage, a new take, or stems "
+                                       "(dry run unless --send)")
+    rv.add_argument("audio", type=Path)
+    rv.add_argument("--redo", metavar="START-END", help="the passage to make again, such as 1:30-2:10")
+    rv.add_argument("--styles", help="comma-separated sound words for the new passage or take, no artist names")
+    rv.add_argument("--text", default="", help="section text for a redo, such as '[Drop] {bigger, brighter lead}'")
+    rv.add_argument("--strength", choices=("low", "medium", "high", "xhigh"), default="medium",
+                    help="how closely a new take follows the track")
+    rv.add_argument("--stems", action="store_true", help="split the track into stems")
+    rv.add_argument("--references", type=Path, nargs="*", help="packages whose master the result is matched to")
+    rv.add_argument("-o", "--output", type=Path)
+    rv.add_argument("--send", action="store_true", help="really send (costs money); default is a dry run")
+    rv.set_defaults(run=cmd_revise)
     le = sub.add_parser("learn", help="learn every track of a playlist (YouTube, SoundCloud, Spotify or a text file)")
     le.add_argument("source", help="'Artist - Title', a track or playlist link, or a text file with one per line")
     le.add_argument("--limit", type=int, default=20)
