@@ -118,7 +118,7 @@ def _score(out_dir, log):
     music, _ = package.effective(pipeline.load(out))
     path = out / "replay.json"
     blocks = json.loads(path.read_text())["measured"] if path.exists() else []
-    if not blocks or "beats" not in blocks[0].get("melody", {}):
+    if not isinstance(blocks, list) or not blocks or "beats" not in blocks[0].get("melody", {}):  # missing, or an older format
         log(f"writing {out.name} down as numbers first; this takes some minutes")
         replay.replay(out, log=log)
         blocks = json.loads(path.read_text())["measured"]
