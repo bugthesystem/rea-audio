@@ -92,12 +92,6 @@ spectrum (at most ±6 dB a band) and gain into a soft clipper until the sources'
 Measured on three blends against the four references: average spectral gap 1.5–3.3 dB a band (was 7.3),
 loudness −10.4 LUFS (references −7.5 to −12.0; was −14).
 
-## Engines: our plan, their audio
+## Engines
 
-`rea-audio generate SOURCES --engine elevenlabs|acestep` builds the same plan as `blend` (form and energy,
-progressions, key, tempo) and turns it into a music engine's input: for ElevenLabs a `music_v2_5`
-composition plan (one chunk per section, 3–120 s each, at most 30 chunks and 10 minutes; styles from the
-style and each section's role, which is read from the energy curve: intro, build, drop, groove, breakdown,
-outro; chords spelled in the key), for ACE-Step tags and a structure sheet. Styles describe sound only,
-never artists or songs. It is a dry run that prints the plan and an estimated cost until `--send`; with
-`--send` (needs `ELEVENLABS_API_KEY`) the audio comes back and is mastered to the references.
+`generate` and `revise`, which hand our plan to a music engine, are in `engines.md`.
