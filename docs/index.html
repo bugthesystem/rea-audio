@@ -125,6 +125,7 @@ p code,td code{font-size:.88em;background:var(--mint);padding:2px 6px;border-rad
 .dark .lead{color:var(--soft)}
 .covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);margin-top:clamp(36px,5vw,72px)}
 .covers a{text-decoration:none}
+.player{display:block;width:100%;height:420px;border:0;border-radius:10px;margin:clamp(36px,5vw,64px) 0 28px;background:#0d2a28}
 .covers img{display:block;width:100%;aspect-ratio:1;border-radius:10px}
 .covers b{display:block;font:400 28px/1.1 var(--serif);margin-top:16px}
 .covers a:hover b{text-decoration:underline;text-decoration-thickness:1px}
@@ -183,7 +184,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-betw
 
 <section class="band" id="use"><div class="wrap">
   <h2>From one track to the next</h2>
-  <p class="lead">Seven steps and what they found in Undertow, shortened to fit. The last plan draws on a library of other tracks.</p>
+  <p class="lead">Eight steps and what they found in Undertow, shortened to fit. The last plan draws on a library of other tracks.</p>
   <ol class="steps" id="steps">
     <li style="--c:#c98a2e"><button class="step" type="button" aria-expanded="false" aria-controls="t0"><span><b>Install</b><span>Adds the command and the skill for your AI agent.</span></span></button><div class="term" id="t0" hidden><pre class="cmd">git clone https://github.com/bugthesystem/rea-audio
 cd rea-audio && bash scripts/install_skill.sh</pre><pre class="out" tabindex="0">You need <b>FFmpeg</b> and <b>Python 3.10</b> or newer.
@@ -209,11 +210,15 @@ melody  <b>81.2</b> (62.6)
 
 out/undertow/replay.mp3
 out/undertow/turns.mp3</pre><button class="copy" type="button">Copy command</button></div></li>
-    <li style="--c:#a56fb0"><button class="step" type="button" aria-expanded="false" aria-controls="t6"><span><b>Remix it</b><span>Changes the numbers and plays them again: tempo, key, kick, or another track's drums.</span></span></button><div class="term" id="t6" hidden><pre class="cmd">rea-audio remix out/undertow --tempo 118 --key -3 --kick broken</pre><pre class="out" tabindex="0"><b>118 BPM</b>, <b>-3 semitones</b>
-out/undertow/remix.wav
+    <li style="--c:#a56fb0"><button class="step" type="button" aria-expanded="false" aria-controls="t6"><span><b>Remix it</b><span>Changes the numbers and plays them again: tempo, key, kick, or another track's drums.</span></span></button><div class="term" id="t6" hidden><pre class="cmd">rea-audio remix out/undertow --tempo 124 --drums out/distance</pre><pre class="out" tabindex="0"><b>124 BPM</b>, +0 semitones
+over the drums of Distance Is a Colour
 
-Decomposed again, the remix reads
-<b>118.1 BPM</b>, <b>B minor</b>. Undertow is in D minor.</pre><button class="copy" type="button">Copy command</button></div></li>
+closeness, 0-100 (noise in brackets)
+overall <b>91.4</b> (77.0)
+drums   <b>82.7</b> (0.0)
+bass    <b>80.9</b> (16.3)
+
+out/undertow/remix.wav</pre><button class="copy" type="button">Copy command</button></div></li>
     <li style="--c:#7d86c9"><button class="step" type="button" aria-expanded="false" aria-controls="t5"><span><b>Open it in your DAW</b><span>MIDI on the track's own tempo map, stems, and labels for sections, chords and beats.</span></span></button><div class="term" id="t5" hidden><pre class="cmd">rea-audio export out/undertow --stems</pre><pre class="out" tabindex="0">notes: kick <b>692</b>, clap <b>1257</b>, hat <b>2030</b>, bass <b>1140</b>, chords <b>183</b>
 check by ear: <b>clap</b>. Many hits are close calls, often
 because the track has other percussion there
@@ -240,6 +245,16 @@ rea-audio generate --library --style melodic --tempo 123</pre><pre class="out" t
   outro      82 s  energy 0.77  B G#m B G#m
 estimated cost: about <b>$4.80</b>
 dry run: nothing sent.</pre><button class="copy" type="button">Copy command</button></div></li>
+    <li style="--c:#8f9a3c"><button class="step" type="button" aria-expanded="false" aria-controls="t7"><span><b>Fix one passage</b><span>Sends a finished track back to the engine to redo one passage in its own sound. The rest stays as it was.</span></span></button><div class="term" id="t7" hidden><pre class="cmd">rea-audio revise salt-and-starlight.mp3 --redo 2:00-2:40 \
+  --styles "deeper breakdown, long pad, no kick"</pre><pre class="out" tabindex="0">salt-and-starlight.mp3: 392 s · upload, then redo
+  kept   0:00-2:00
+  <b>new    2:00-2:40</b>  continues from the 30 s before
+  kept   2:40-6:32
+estimated cost: about <b>$7.83</b>
+dry run: nothing sent.
+
+Also: a new take in the track's sound (--strength),
+or stems (--stems).</pre><button class="copy" type="button">Copy command</button></div></li>
   </ol>
 </div></section>
 
@@ -287,6 +302,7 @@ dry run: nothing sent.</pre><button class="copy" type="button">Copy command</but
     <a href="https://soundcloud.com/bugthesystem/sets/late-signal"><img src="img/02-distance-is-a-colour.jpg" alt="Cover: rings of colour around one point of light" loading="lazy"><b>Distance Is a Colour</b><span>Melodic techno, 123 BPM</span></a>
     <a href="https://soundcloud.com/bugthesystem/sets/late-signal"><img src="img/04-undertow.jpg" alt="Cover: blue lines pulled into a spiral" loading="lazy"><b>Undertow</b><span>Techno, 130 BPM</span></a>
   </div>
+  <iframe class="player" title="Late Signal on SoundCloud" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/bugthesystem/sets/late-signal&amp;color=%23ffd9a0&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;show_teaser=false&amp;visual=true"></iframe>
   <a class="btn" href="https://soundcloud.com/bugthesystem/sets/late-signal">Listen on SoundCloud</a>
 </div></section>
 </main>
