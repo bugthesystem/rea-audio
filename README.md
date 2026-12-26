@@ -24,6 +24,20 @@ The disc is a real reading of 32 bars of Undertow: sections, beats, loudness, dr
 
 rea-audio analysed five techno tracks, planned each new track from them (form and energy curve, chord progressions, tempo, the drum sound and the mix), ElevenLabs Music made the audio from that plan, and rea-audio mastered it to the references' tonal balance and loudness, then listened back and scored how well the plan was kept.
 
+## What you can do
+
+| | Command | What you get |
+|---|---|---|
+| **Take it apart** | `rea-audio decompose song.mp3 --stems` | Tempo, beats, key, chords, sections, drums, bass and mix, in an `AUDIO.md` your agent reads layer by layer |
+| **Check the reading** | `rea-audio replay out/song` | The track rebuilt from numbers alone, scored 0-100 per layer against noise |
+| **Remix it** | `rea-audio remix out/song --drums out/other` | New tempo, key, kick or drums, played again from the numbers |
+| **Open it in a DAW** | `rea-audio export out/song --stems` | MIDI on the track's own tempo map, stems and labels |
+| **Make new music** | `rea-audio blend out/a out/b --style techno` | A new track on their skeleton, every sound synthesized in code, free to use |
+| **Hire a music engine** | `rea-audio generate --library --style melodic` | A full composition plan for ElevenLabs, mastered back to your references and scored by ear |
+| **Fix one passage** | `rea-audio revise track.mp3 --redo 2:00-2:40` | One passage made again in the track's own sound, the rest kept |
+
+Anything that costs money is a dry run with a price until you add `--send`.
+
 ## Quick start
 
 rea-audio is built for AI agents. In Claude Code, Codex or any agent that can run commands, say:
@@ -169,8 +183,8 @@ With your own `ELEVENLABS_API_KEY`, a finished track is uploaded and revised: on
 ## Remix it from its numbers
 
 ```bash
-rea-audio remix out/song --tempo 118 --key -3 --kick broken     # slower, three semitones down, a broken beat
-rea-audio remix out/song --drums out/other                      # its music over another track's drums
+rea-audio remix out/song --tempo 124 --drums out/other        # its music over another track's drums: Undertow scores 91.4
+rea-audio remix out/song --tempo 130 --kick broken             # a little faster, on a broken beat
 rea-audio remix out/song --key "B minor" --without voice --mp3
 ```
 
@@ -198,7 +212,9 @@ Have labelled recordings? Put a `.bpm`, `.key` or `.beats` file with the same na
 2. **Infer:** onsets → tempo and beats → chord timeline → key → bars → sections, labels and energy.
 3. **Listen:** `review` writes per-section tasks with play commands; `apply-review` merges what was heard, and corrections win over the tool.
 4. **Verify:** `replay` builds the track again from the measurements and scores how close it sounds.
-5. **Make:** `vary`, `playlist` and `blend` turn the skeleton into new arrangements, render them with the built-in synth, and match loudness.
+5. **Remix:** `remix` changes the replay's numbers (tempo, key, kick, another track's drums) and plays them again.
+6. **Make:** `vary`, `playlist` and `blend` turn the skeleton into new arrangements, render them with the built-in synth, and match loudness.
+7. **Hand over:** `generate` writes the same plan for a music engine, then masters and scores what comes back; `revise` redoes one passage of a finished track.
 
 ## Docs
 
